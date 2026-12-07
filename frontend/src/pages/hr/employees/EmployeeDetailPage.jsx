@@ -12,7 +12,8 @@ import { useAuth } from '@/context/AuthContext'
 import { getEmployee, updateEmployeeProfile, getDepartments, getManagers } from '@/api/employeeApi'
 import { addAttendanceRecord, getAttendanceByPeriod } from '@/api/attendanceApi'
 import { getProbationByProfile } from '@/api/evaluationApi'
-import { downloadReport } from '@/api/reportApi'
+import useReportPreview from '@/hooks/useReportPreview'
+import PdfPreviewDialog from '@/components/shared/PdfPreviewDialog'
 import { ArrowLeft, Loader2, Save, AlertCircle, FileDown, Edit2, X, ClipboardList, PlusCircle, BarChart3, FileText, ChevronDown, ChevronUp } from 'lucide-react'
 import { getContractByProfile, createContract } from '@/api/contractApi'
 import { getLeaveBalanceByProfile } from '@/api/leaveBalanceApi'
@@ -364,7 +365,7 @@ function ProbationCheckpointsSection({ profileId }) {
   )
 }
 
-// ── Contract section sub-component (FR-04 extended | WRA 2019 s.13) ──────────
+// ── Contract section sub-component (FR-04 extended) ──────────
 function ContractSection({ profileId }) {
   const [contract,    setContract]    = useState(null)
   const [loading,     setLoading]     = useState(true)
@@ -615,7 +616,7 @@ function ContractSection({ profileId }) {
                 className="h-4 w-4 rounded border-slate-300"
               />
               <label htmlFor="contract-probation-clause" className="text-xs font-medium text-slate-600">
-                Include Probation Clause (WRA 2019)
+                Include Probation Clause
               </label>
             </div>
           </div>
@@ -768,7 +769,7 @@ export default function EmployeeDetailPage() {
   const [saving,       setSaving]       = useState(false)
   const [saveError,    setSaveError]    = useState('')
   const [saveSuccess,  setSaveSuccess]  = useState(false)
-  const [downloading,  setDownloading]  = useState(false)
+  const { busyId: previewBusyId, error: previewError, preview: reportPreview, openPreview, closePreview } = useReportPreview()
   const [reportError,  setReportError]  = useState('')
 
   const [form, setForm] = useState({
@@ -883,34 +884,20 @@ export default function EmployeeDetailPage() {
     }
   }
 
-  // FR-16: Download PDF evaluation report for the active probation period
-  const handleDownloadReport = async () => {
+  // FR-16 / R6: preview the internal evaluation report (HR administrators only;
+  // the server rejects every other role) before saving it.
+  const handlePreviewReport = () => {
     setReportError('')
-    // Find the active (or most recent) probation period
     const periods = employee?.probationPeriods || []
     const activePeriod = periods.find((p) => p.status === 'ACTIVE') || periods[periods.length - 1]
     if (!activePeriod) {
       setReportError('No probation period found for this employee.')
       return
     }
-    setDownloading(true)
-    try {
-      const blob = await downloadReport(activePeriod.period_id)
-      // Create a temporary anchor element to trigger the browser download
-      const url  = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href     = url
-      link.download = `probation-report-${employee.user?.first_name}-${employee.user?.last_name}-${new Date().toISOString().slice(0, 10)}.pdf`
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
-    } catch (err) {
-      const msg = err.response?.data?.message || 'Failed to generate PDF report. Ensure at least one checkpoint has been completed.'
-      setReportError(msg)
-    } finally {
-      setDownloading(false)
-    }
+    openPreview(
+      activePeriod.period_id,
+      `probation-report-${employee.user?.first_name}-${employee.user?.last_name}-${new Date().toISOString().slice(0, 10)}.pdf`
+    )
   }
 
   if (loading) {
@@ -950,15 +937,18 @@ export default function EmployeeDetailPage() {
           {isManager ? 'Back to My Team' : 'Back to Employees'}
         </button>
         <div className="flex items-center gap-2">
-          <button
-            onClick={handleDownloadReport}
-            disabled={downloading}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-          >
-            {downloading
-              ? <><Loader2 className="h-4 w-4 animate-spin" /> Generating…</>
-              : <><FileDown className="h-4 w-4" /> Generate PDF Report</>}
-          </button>
+          {/* Internal evaluation report — HR administrators only (R6) */}
+          {!isManager && (
+            <button
+              onClick={handlePreviewReport}
+              disabled={previewBusyId != null}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+            >
+              {previewBusyId != null
+                ? <><Loader2 className="h-4 w-4 animate-spin" /> Generating…</>
+                : <><FileDown className="h-4 w-4" /> Preview PDF Report</>}
+            </button>
+          )}
           {/* Edit Profile — HR Admin only; managers have read-only access */}
           {!isManager && (
             <button
@@ -1038,10 +1028,18 @@ export default function EmployeeDetailPage() {
       )}
 
       {/* PDF report error banner (FR-16) */}
-      {reportError && (
+      {!isManager && reportPreview && (
+        <PdfPreviewDialog
+          blob={reportPreview.blob}
+          fileName={reportPreview.fileName}
+          title="Evaluation report preview"
+          onClose={closePreview}
+        />
+      )}
+      {(reportError || previewError) && (
         <div className="mb-4 flex items-start gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
           <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
-          <span>{reportError}</span>
+          <span>{reportError || previewError}</span>
         </div>
       )}
 
@@ -1146,7 +1144,7 @@ export default function EmployeeDetailPage() {
           {/* Probation checkpoint scores — HR Admin (FR-13, FR-14, FR-16) */}
           <ProbationCheckpointsSection profileId={employee.profile_id} />
 
-          {/* Employment contract — HR Admin only (FR-04 extended | WRA 2019 s.13) */}
+          {/* Employment contract — HR Admin only (FR-04 extended) */}
           {!isManager && (
             <ContractSection profileId={employee.profile_id} />
           )}

@@ -4,7 +4,7 @@
 //
 // MRA tax declaration calls have been moved to taxDeclarationApi.js.
 //
-// FR-04 (extended) | WRA 2019 s.13
+// FR-04 (extended)
 // =============================================================================
 
 import api from './axiosInstance'

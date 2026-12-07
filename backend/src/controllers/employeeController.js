@@ -15,27 +15,7 @@ const { createAuditLog }                                    = require('../utils/
 const { validatePasswordStrength }                          = require('../utils/passwordValidator');
 const { sendWelcomeEmail, sendManagerAssignmentEmail }      = require('../utils/mailer');
 const { generateSecurePassword }                            = require('../utils/generatePassword');
-
-// =============================================================================
-// HELPER: addCalendarMonths
-// Adds a specified number of calendar months to a date string "YYYY-MM-DD".
-// Handles month-end overflow (e.g. Jan 31 + 1 month → Feb 28/29).
-// Spec s.1.4 — calendar-month arithmetic for checkpoint scheduling.
-// =============================================================================
-function addCalendarMonths(baseDateStr, months) {
-  const [year, monthNum, day] = baseDateStr.split('-').map(Number);
-  const totalMonths = (monthNum - 1) + months; // 0-based month
-  const targetYear  = year + Math.floor(totalMonths / 12);
-  const targetMonth = totalMonths % 12; // 0-based
-
-  const daysInTarget = new Date(targetYear, targetMonth + 1, 0).getDate();
-  const targetDay    = Math.min(day, daysInTarget);
-
-  const yyyy = String(targetYear);
-  const mm   = String(targetMonth + 1).padStart(2, '0');
-  const dd   = String(targetDay).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-}
+const { addCalendarMonths, validateNewProbationSelection, matchProbationMonths } = require('../utils/probationOptions');
 
 // NFR-03 / NFR-08 — Fields that must not be exposed to LINE_MANAGER or DIRECTOR.
 // HR_ADMIN and the employee themselves retain full access.
@@ -50,7 +30,10 @@ const SENSITIVE_FIELDS = [
   'previous_salary_monthly',
 ];
 
-// Checkpoint month-offset matrix for each permitted probation duration.
+// Checkpoint month-offset matrix for every probation duration the system can
+// interpret. New records may only use 3, 6 and 12 (SELECTABLE_PROBATION_MONTHS in
+// utils/probationOptions.js); the 1- and 2-month entries are retained solely so
+// that historical records created earlier remain readable.
 // Source: Spec s.1.4 — proposed company evaluation policy.
 const CHECKPOINT_MATRIX = {
   1:  [1],
@@ -185,11 +168,10 @@ const createEmployee = async (req, res) => {
       gender,                      // REQUIRED for NEW_EMPLOYEE: 'Male' | 'Female'
       nationality,                 // Optional: string
       salary_monthly,              // Optional: MUR — Vacation Leave threshold (WRA 2019 s.47)
-      // Spec s.1.4 — calendar-month checkpoint duration (1 | 2 | 3 | 6 | 12)
-      // If provided, overrides checkpoint_days and auto-calculates probation_end_date.
+      // Spec s.1.4 — calendar-month checkpoint duration for NEW records (3 | 6 | 12).
+      // Auto-calculates probation_end_date and the checkpoint schedule.
       probation_duration_months,
-      // Legacy: custom day-offset schedule — kept for backward compatibility.
-      // Ignored when probation_duration_months is provided.
+      // Custom day-offset schedules are no longer accepted for new employees.
       checkpoint_days,
       // Spec s.2.3 — new profile fields (all optional)
       date_of_birth,
@@ -345,29 +327,38 @@ const createEmployee = async (req, res) => {
       }
 
       // ── Spec s.1.4: Calendar-month checkpoint matrix ───────────────────
-      // If probation_duration_months is supplied, auto-calculate end date
-      // and checkpoint schedule from the matrix. Otherwise fall back to
-      // an explicit probation_end_date + legacy checkpoint_days.
-      let resolvedEndDate = probation_end_date || null;
-
-      if (probation_duration_months != null) {
-        const durMonths = parseInt(probation_duration_months, 10);
-        if (!CHECKPOINT_MATRIX[durMonths]) {
-          await t.rollback();
-          return res.status(400).json({
-            success: false,
-            message: `probation_duration_months must be one of: ${Object.keys(CHECKPOINT_MATRIX).join(', ')}.`,
-          });
-        }
-        // Auto-calculate end date as start_date + durMonths calendar months
-        resolvedEndDate = addCalendarMonths(start_date, durMonths);
+      // New probation records are 3, 6 or 12 calendar months. The duration may be
+      // sent as probation_duration_months or implied by an explicit
+      // probation_end_date; both are checked with the same calendar-month rule
+      // (utils/probationOptions.js). The end date is always recalculated from the
+      // start date so it cannot drift from the checkpoint schedule.
+      if (Array.isArray(checkpoint_days) ? checkpoint_days.length > 0 : checkpoint_days != null) {
+        await t.rollback();
+        return res.status(400).json({
+          success: false,
+          message: 'checkpoint_days is no longer supported. Checkpoints are generated from the probation duration (3, 6 or 12 months).',
+        });
       }
+
+      const selectionError = validateNewProbationSelection({ start_date, probation_end_date, probation_duration_months });
+      if (selectionError) {
+        await t.rollback();
+        return res.status(400).json({ success: false, message: selectionError });
+      }
+
+      let resolvedMonths = null;
+      if (probation_duration_months != null && probation_duration_months !== '') {
+        resolvedMonths = parseInt(probation_duration_months, 10);
+      } else if (probation_end_date) {
+        resolvedMonths = matchProbationMonths(start_date, probation_end_date);
+      }
+      const resolvedEndDate = resolvedMonths ? addCalendarMonths(String(start_date).slice(0, 10), resolvedMonths) : null;
 
       if (!resolvedEndDate) {
         await t.rollback();
         return res.status(400).json({
           success: false,
-          message: 'Either probation_end_date or probation_duration_months is required for NEW_EMPLOYEE.',
+          message: 'probation_duration_months (3, 6 or 12) is required for NEW_EMPLOYEE.',
         });
       }
 
@@ -383,6 +374,7 @@ const createEmployee = async (req, res) => {
       // Persist the resolved end date so the create call and
       // the ProbationPeriod both use the same value.
       req._resolvedProbationEndDate = resolvedEndDate;
+      req._resolvedProbationMonths  = resolvedMonths;
     }
 
     // ── Check email uniqueness ─────────────────────────────────────────────
@@ -521,56 +513,22 @@ const createEmployee = async (req, res) => {
       }, { transaction: t });
 
       // ── Build evaluation checkpoint schedule (FR-11) ────────────────────
-      // Spec s.1.4: Use calendar-month arithmetic when probation_duration_months
-      // is provided. Otherwise fall back to legacy day-offset schedule.
-      let checkpointRows = [];
-
-      if (probation_duration_months != null && CHECKPOINT_MATRIX[parseInt(probation_duration_months, 10)]) {
-        // Calendar-month matrix path
-        const durMonths    = parseInt(probation_duration_months, 10);
-        const monthOffsets = CHECKPOINT_MATRIX[durMonths];
-
-        checkpointRows = monthOffsets.map((monthOffset, idx) => {
-          const isLast   = idx === monthOffsets.length - 1;
-          const dueDate  = addCalendarMonths(start_date, monthOffset);
-          const label    = isLast
-            ? `Month ${monthOffset} Final Checkpoint`
-            : `Month ${monthOffset} Review`;
-          return {
-            period_id:        probation.period_id,
-            checkpoint_label: label,
-            day_number:       monthOffset * 30, // approximate day number for display/sorting
-            due_date:         dueDate,
-            status:           'PENDING',
-          };
-        });
-      } else {
-        // Legacy day-offset path — backward compatible with existing integrations
-        let scheduleDays = [30, 60, 90];
-        if (Array.isArray(checkpoint_days) && checkpoint_days.length > 0) {
-          const parsed = checkpoint_days.map(Number).filter((d) => Number.isInteger(d) && d > 0);
-          if (parsed.length === 0) {
-            await t.rollback();
-            return res.status(400).json({
-              success: false,
-              message: 'checkpoint_days must be a non-empty array of positive integers.',
-            });
-          }
-          scheduleDays = [...new Set(parsed)].sort((a, b) => a - b);
-        }
-
-        checkpointRows = scheduleDays.map((day_number) => {
-          const due = new Date(start_date + 'T00:00:00Z');
-          due.setUTCDate(due.getUTCDate() + day_number);
-          return {
-            period_id:        probation.period_id,
-            checkpoint_label: `Day-${day_number} Review`,
-            day_number,
-            due_date:         due.toISOString().slice(0, 10),
-            status:           'PENDING',
-          };
-        });
-      }
+      // Spec s.1.4: calendar-month offsets for the resolved duration (3, 6 or 12).
+      const monthOffsets  = CHECKPOINT_MATRIX[req._resolvedProbationMonths];
+      const checkpointRows = monthOffsets.map((monthOffset, idx) => {
+        const isLast  = idx === monthOffsets.length - 1;
+        const dueDate = addCalendarMonths(String(start_date).slice(0, 10), monthOffset);
+        const label   = isLast
+          ? `Month ${monthOffset} Final Checkpoint`
+          : `Month ${monthOffset} Review`;
+        return {
+          period_id:        probation.period_id,
+          checkpoint_label: label,
+          day_number:       monthOffset * 30, // approximate day number for display/sorting
+          due_date:         dueDate,
+          status:           'PENDING',
+        };
+      });
 
       await EvaluationCheckpoint.bulkCreate(checkpointRows, { transaction: t });
 

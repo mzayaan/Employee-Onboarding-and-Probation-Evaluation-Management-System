@@ -31,7 +31,7 @@ router.get('/mine', authorize('NEW_EMPLOYEE'), getMyContract);
 // HR: retrieve any employee's contract by profile ID
 router.get('/profile/:profileId', authorize('HR_ADMIN'), getContractByProfile);
 
-// HR: create a new contract — enforceProbationClause checks WRA 2019 s.13
+// HR: create a new contract — enforceProbationClause applies the no-probation-clause rule
 // validateSalary: rejects non-finite, negative, or below-minimum basic_salary_mur (A03)
 router.post('/', authorize('HR_ADMIN'), enforceProbationClause, validateSalary('basic_salary_mur'), createContract);
 

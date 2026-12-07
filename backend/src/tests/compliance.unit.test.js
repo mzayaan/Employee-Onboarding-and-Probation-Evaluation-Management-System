@@ -11,7 +11,7 @@
 // Objectives tested:
 //   Objective 1 (Employee Onboarding Management — contract compliance)
 // Requirements: FR-20 (Employment Contract), FR-21 (MRA EDF), NFR-08 (Compliance)
-// WRA 2019 s.13 reference: MAX_PROBATION_DAYS = 184
+// R4: new probation = 3, 6 or 12 calendar months (no day-count limit).
 // =============================================================================
 
 const {
@@ -44,137 +44,128 @@ const mockNext = () => jest.fn();
 
 // =============================================================================
 // validateProbationDuration
-// WRA 2019 s.13 — probation period must not exceed 184 days (6 months)
+// R4 — new probation records are 3, 6 or 12 calendar months. An explicit end
+// date must equal start_date + that many calendar months. There is no
+// day-count limit and no statutory claim is made.
 // =============================================================================
 
-describe('validateProbationDuration — WRA 2019 s.13 probation boundary (FR-20)', () => {
+describe('validateProbationDuration — calendar-month selection (R4)', () => {
 
-  // ── Valid durations — next() must be called ──────────────────────────────
-
-  test('TC-COMP-U-001: exactly 184 days → passes (boundary)', () => {
-    const req  = mockReq({ start_date: '2026-01-01', probation_end_date: '2026-07-04' });
-    const res  = mockRes();
-    const next = mockNext();
-
+  const run = (body) => {
+    const req = mockReq(body); const res = mockRes(); const next = mockNext();
     validateProbationDuration(req, res, next);
+    return { req, res, next };
+  };
 
+  // ── Valid selections — next() must be called ─────────────────────────────
+
+  test('TC-COMP-U-001: 6 calendar months (2026-01-01 → 2026-07-01) → passes', () => {
+    const { next, res } = run({ start_date: '2026-01-01', probation_end_date: '2026-07-01' });
     expect(next).toHaveBeenCalledTimes(1);
     expect(res.status).not.toHaveBeenCalled();
   });
 
-  test('TC-COMP-U-002: 90-day probation → passes', () => {
-    const req  = mockReq({ start_date: '2026-03-01', probation_end_date: '2026-05-29' });
-    const res  = mockRes();
-    const next = mockNext();
+  test('TC-COMP-U-002: 3 calendar months (2026-03-01 → 2026-06-01) → passes', () => {
+    const { next } = run({ start_date: '2026-03-01', probation_end_date: '2026-06-01' });
+    expect(next).toHaveBeenCalledTimes(1);
+  });
 
-    validateProbationDuration(req, res, next);
-
+  test('TC-COMP-U-003: 12 calendar months (2026-06-01 → 2027-06-01) → passes (no 184-day cap)', () => {
+    const { next, res } = run({ start_date: '2026-06-01', probation_end_date: '2027-06-01' });
     expect(next).toHaveBeenCalledTimes(1);
     expect(res.status).not.toHaveBeenCalled();
   });
 
-  test('TC-COMP-U-003: 30-day probation → passes', () => {
-    const req  = mockReq({ start_date: '2026-06-01', probation_end_date: '2026-07-01' });
-    const res  = mockRes();
-    const next = mockNext();
-
-    validateProbationDuration(req, res, next);
-
+  test('TC-COMP-U-003b: month-end clamping — 2026-08-31 + 6 months = 2027-02-28 → passes', () => {
+    const { next } = run({ start_date: '2026-08-31', probation_end_date: '2027-02-28' });
     expect(next).toHaveBeenCalledTimes(1);
   });
 
-  // ── Invalid durations — HTTP 400 must be returned ───────────────────────
+  // ── Invalid selections — HTTP 400 must be returned ──────────────────────
 
-  test('TC-COMP-U-004: 185 days → HTTP 400 (one day over limit)', () => {
-    const req  = mockReq({ start_date: '2026-01-01', probation_end_date: '2026-07-05' });
-    const res  = mockRes();
-    const next = mockNext();
-
-    validateProbationDuration(req, res, next);
-
+  test('TC-COMP-U-004: end date one day after the 6-month boundary → HTTP 400', () => {
+    const { res, next } = run({ start_date: '2026-01-01', probation_end_date: '2026-07-02' });
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({ success: false }),
-    );
-    // Error message must mention WRA 2019
-    const [{ message }] = res.json.mock.calls[0];
-    expect(message).toMatch(/WRA 2019/);
+    const [{ message, success }] = res.json.mock.calls[0];
+    expect(success).toBe(false);
+    expect(message).toMatch(/3, 6, 12 calendar months/);
   });
 
-  test('TC-COMP-U-005: 365 days (1 year) → HTTP 400', () => {
-    const req  = mockReq({ start_date: '2026-01-01', probation_end_date: '2027-01-01' });
-    const res  = mockRes();
-    const next = mockNext();
-
-    validateProbationDuration(req, res, next);
-
-    expect(res.status).toHaveBeenCalledWith(400);
-    expect(next).not.toHaveBeenCalled();
+  test('TC-COMP-U-005: 1-month and 2-month explicit end dates are no longer accepted → HTTP 400', () => {
+    for (const end of ['2026-02-01', '2026-03-01']) {
+      const { res, next } = run({ start_date: '2026-01-01', probation_end_date: end });
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(next).not.toHaveBeenCalled();
+    }
   });
 
   test('TC-COMP-U-006: end date before start date → HTTP 400', () => {
-    const req  = mockReq({ start_date: '2026-06-01', probation_end_date: '2026-01-01' });
-    const res  = mockRes();
-    const next = mockNext();
-
-    validateProbationDuration(req, res, next);
-
+    const { res, next } = run({ start_date: '2026-06-01', probation_end_date: '2026-01-01' });
     expect(res.status).toHaveBeenCalledWith(400);
     expect(next).not.toHaveBeenCalled();
+  });
+
+  test('TC-COMP-U-006b: 1 or 2 months via probation_duration_months → HTTP 400', () => {
+    for (const m of [1, 2, 7, 0, 'abc']) {
+      const { res, next } = run({ start_date: '2026-01-01', probation_duration_months: m });
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(next).not.toHaveBeenCalled();
+    }
+  });
+
+  test('TC-COMP-U-006c: months and end date that disagree → HTTP 400; that agree → passes', () => {
+    const bad = run({ start_date: '2026-01-01', probation_duration_months: 3, probation_end_date: '2026-07-01' });
+    expect(bad.res.status).toHaveBeenCalledWith(400);
+    expect(bad.res.json.mock.calls[0][0].message).toMatch(/does not match/);
+    const ok = run({ start_date: '2026-01-01', probation_duration_months: 6, probation_end_date: '2026-07-01' });
+    expect(ok.next).toHaveBeenCalledTimes(1);
+  });
+
+  test('TC-COMP-U-006d: month selections 3, 6 and 12 pass', () => {
+    for (const m of [3, 6, 12, '6']) {
+      const { next } = run({ start_date: '2026-01-01', probation_duration_months: m });
+      expect(next).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  test('TC-COMP-U-006e: non-NEW_EMPLOYEE roles are not validated (no probation period)', () => {
+    const { next, res } = run({ role: 'LINE_MANAGER', start_date: '2026-01-01', probation_end_date: '2026-02-01' });
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(res.status).not.toHaveBeenCalled();
   });
 
   // ── Missing dates — middleware must pass through (other validators handle) ──
 
   test('TC-COMP-U-007: missing start_date → next() called (not validated here)', () => {
-    const req  = mockReq({ probation_end_date: '2026-07-01' });
-    const res  = mockRes();
-    const next = mockNext();
-
-    validateProbationDuration(req, res, next);
-
+    const { next } = run({ probation_end_date: '2026-07-01' });
     expect(next).toHaveBeenCalledTimes(1);
   });
 
-  test('TC-COMP-U-008: missing probation_end_date → next() called', () => {
-    const req  = mockReq({ start_date: '2026-01-01' });
-    const res  = mockRes();
-    const next = mockNext();
-
-    validateProbationDuration(req, res, next);
-
+  test('TC-COMP-U-008: missing probation_end_date and months → next() called', () => {
+    const { next } = run({ start_date: '2026-01-01' });
     expect(next).toHaveBeenCalledTimes(1);
   });
 
   test('TC-COMP-U-009: invalid date strings → next() called (skipped gracefully)', () => {
-    const req  = mockReq({ start_date: 'not-a-date', probation_end_date: 'also-bad' });
-    const res  = mockRes();
-    const next = mockNext();
-
-    validateProbationDuration(req, res, next);
-
+    const { next } = run({ start_date: 'not-a-date', probation_end_date: 'also-bad' });
     expect(next).toHaveBeenCalledTimes(1);
   });
 
   // ── Response body content ────────────────────────────────────────────────
 
-  test('TC-COMP-U-010: rejection message includes day count and statutory limit', () => {
-    const req  = mockReq({ start_date: '2026-01-01', probation_end_date: '2026-12-31' });
-    const res  = mockRes();
-    const next = mockNext();
-
-    validateProbationDuration(req, res, next);
-
+  test('TC-COMP-U-010: rejection message lists the permitted months and makes no statutory claim', () => {
+    const { res } = run({ start_date: '2026-01-01', probation_end_date: '2026-12-31' });
     const [{ message }] = res.json.mock.calls[0];
-    expect(message).toMatch(/184/);      // statutory limit days
-    expect(message).toMatch(/Non-compliance/i);
+    expect(message).toMatch(/3, 6, 12/);
+    expect(message).not.toMatch(/WRA|statutory|184|Non-compliance/i);
   });
 
 });
 
 // =============================================================================
 // enforceProbationClause
-// WRA 2019 s.13 — no probation clause → employment_status forced to PERMANENT
+// No probation clause → employment_status forced to PERMANENT
 // =============================================================================
 
 describe('enforceProbationClause — no-clause forces PERMANENT status (FR-20)', () => {

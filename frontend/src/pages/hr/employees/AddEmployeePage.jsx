@@ -26,6 +26,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate }                   from 'react-router-dom'
 import AppShell                          from '@/components/shared/AppShell'
 import { createEmployee, getDepartments, getManagers } from '@/api/employeeApi'
+import { PROBATION_DURATION_OPTIONS, CHECKPOINT_MATRIX, DEFAULT_PROBATION_MONTHS } from '@/lib/probationOptions'
 import { ArrowLeft, Loader2, CheckCircle2, X, Info, Mail, Upload } from 'lucide-react'
 
 // ── FR-03: Password complexity rules (mirrors backend passwordValidator.js) ──
@@ -132,18 +133,6 @@ const MU_DISTRICTS = [
   'Black River', 'Flacq', 'Grand Port', 'Moka', 'Pamplemousses',
   'Plaines Wilhems', 'Port Louis', 'Rivière du Rempart', 'Savanne',
 ]
-
-// Spec s.1.4 — probation duration options (calendar-month based)
-const PROBATION_DURATION_OPTIONS = [
-  { value: '1',  label: '1 Month'   },
-  { value: '2',  label: '2 Months'  },
-  { value: '3',  label: '3 Months'  },
-  { value: '6',  label: '6 Months'  },
-  { value: '12', label: '12 Months' },
-]
-
-// Mirrors backend CHECKPOINT_MATRIX (spec s.1.4)
-const CHECKPOINT_MATRIX = { 1:[1], 2:[1,2], 3:[1,2,3], 6:[2,4,6], 12:[3,6,9,12] }
 
 // ── Calendar-month addition (mirrors backend addCalendarMonths) ──────────────
 // Correctly handles end-of-month overflow (e.g. Jan 31 + 1 month → Feb 28/29).
@@ -252,7 +241,7 @@ const EMPTY_FORM = {
   reporting_notes:          '',
   // Probation
   start_date:               '',
-  probation_duration_months: '3',  // default 3 months (calendar-month based)
+  probation_duration_months: DEFAULT_PROBATION_MONTHS,  // default 3 months (calendar-month based)
 }
 
 // =============================================================================

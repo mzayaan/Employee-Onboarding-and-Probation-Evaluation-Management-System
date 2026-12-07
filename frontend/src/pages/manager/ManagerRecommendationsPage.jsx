@@ -24,10 +24,9 @@ import {
   reviseAndResubmit,
   getRevisionHistory,
 } from '@/api/directorApi'
-import { downloadReport } from '@/api/reportApi'
 import {
   BadgeCheck, Loader2, AlertCircle, CheckCircle2,
-  ChevronDown, ChevronUp, RefreshCw, RotateCcw, FileDown,
+  ChevronDown, ChevronUp, RefreshCw, RotateCcw,
   History, Info,
 } from 'lucide-react'
 
@@ -244,8 +243,6 @@ function RecRow({ rec, onRefresh }) {
   // not by message substring (the backend message contains "revised", not "revision").
   const [errStatus,     setErrStatus]     = useState(null)
   const [ok,            setOk]            = useState(false)
-  const [pdfBusy,       setPdfBusy]       = useState(false)
-  const [pdfErr,        setPdfErr]        = useState('')
   const [showHistory,   setShowHistory]   = useState(false)
   // Lazy-loaded detail (scores + revisions) — fetched once when form is opened
   const [detailRec,     setDetailRec]     = useState(null)
@@ -284,26 +281,6 @@ function RecRow({ rec, onRefresh }) {
 
   const handleScoreChange = (scoreId, value) =>
     setCorrections((prev) => ({ ...prev, [scoreId]: value }))
-
-  const handleDownloadPdf = async () => {
-    const periodId = rec.probationPeriod?.period_id
-    if (!periodId) return
-    setPdfBusy(true); setPdfErr('')
-    try {
-      const blob = await downloadReport(periodId)
-      const url  = URL.createObjectURL(blob)
-      const a    = document.createElement('a')
-      a.href     = url
-      const empName = `${emp?.user?.first_name ?? 'employee'}-${emp?.user?.last_name ?? ''}`.toLowerCase().replace(/\s+/g, '-')
-      a.download = `probation-report-${empName}-${periodId}.pdf`
-      a.click()
-      URL.revokeObjectURL(url)
-    } catch {
-      setPdfErr('Report download failed. The report may not have been generated yet.')
-    } finally {
-      setPdfBusy(false)
-    }
-  }
 
   const handleReviseAndResubmit = async () => {
     if (!justification.trim()) {
@@ -482,27 +459,8 @@ function RecRow({ rec, onRefresh }) {
             </div>
           )}
 
-          {/* PDF download — available once approved */}
-          {rec.approval_status === 'APPROVED' && (
-            <div>
-              {pdfErr && (
-                <div className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 px-4 py-2 text-xs text-red-700 ring-1 ring-red-200">
-                  <AlertCircle className="h-3.5 w-3.5 flex-shrink-0" /> {pdfErr}
-                </div>
-              )}
-              <button
-                type="button"
-                disabled={pdfBusy}
-                onClick={handleDownloadPdf}
-                className="inline-flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm font-medium text-green-700 hover:bg-green-100 disabled:opacity-50 transition-colors"
-              >
-                {pdfBusy
-                  ? <Loader2 className="h-4 w-4 animate-spin" />
-                  : <FileDown className="h-4 w-4" />}
-                Download Evaluation Report (PDF)
-              </button>
-            </div>
-          )}
+          {/* The internal evaluation report is restricted to HR administrators (R6);
+              managers see the approval status only. */}
 
           {/* Success banner */}
           {ok && (

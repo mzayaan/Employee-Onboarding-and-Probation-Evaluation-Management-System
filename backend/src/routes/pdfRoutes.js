@@ -13,13 +13,15 @@ const authorize    = require('../middleware/authorize');
 const router = express.Router();
 
 // GET /api/reports/period/:periodId
-// Generates and streams a PDF evaluation report for the given probation period.
-// Accessible to HR_ADMIN (all employees) and LINE_MANAGER (their employees only).
-// Requires at least one COMPLETED evaluation checkpoint (FR-16 business rule).
+// Generates and streams the internal PDF evaluation report for a probation period.
+// HR_ADMIN ONLY (R6). Line managers, Directors, system administrators and employees
+// are denied server-side. The same response is used for the in-app preview and for
+// saving the file. Requires a Director-APPROVED recommendation and at least one
+// COMPLETED evaluation checkpoint (FR-16 business rules).
 router.get(
   '/period/:periodId',
   authenticate,
-  authorize('HR_ADMIN', 'LINE_MANAGER'),
+  authorize('HR_ADMIN'),
   generateReport
 );
 

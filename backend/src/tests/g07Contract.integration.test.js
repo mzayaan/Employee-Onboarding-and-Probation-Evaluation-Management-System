@@ -1646,3 +1646,89 @@ describe('G07 — Legacy Day-X labels: ambiguity survives extension (TC-G07-037 
     }
   });
 });
+
+// =============================================================================
+// R4 — new probation selections (3, 6, 12) versus legacy 1/2-month records
+// =============================================================================
+describe('R4 — contract probation duration: new selection vs legacy record', () => {
+
+  test('TC-R4-C-001: no probation period yet, 1 month → 400 (not a selectable new duration)', async () => {
+    const { req, res } = makeReqRes({
+      profile_id: 10, contract_type: 'PROBATIONARY', basic_salary_mur: 25000,
+      probation_clause_included: true, probation_duration_months: 1,
+    });
+    await createContract(req, res);
+    const { status, body } = getResponse(res);
+    expect(status).toBe(400);
+    expect(body.message).toMatch(/3, 6, 12/);
+    expect(m.Contract.create).not.toHaveBeenCalled();
+  });
+
+  test('TC-R4-C-002: no probation period yet, 2 months → 400', async () => {
+    const { req, res } = makeReqRes({
+      profile_id: 10, contract_type: 'PROBATIONARY', basic_salary_mur: 25000,
+      probation_clause_included: true, probation_duration_months: 2,
+    });
+    await createContract(req, res);
+    expect(getResponse(res).status).toBe(400);
+    expect(m.Contract.create).not.toHaveBeenCalled();
+  });
+
+  test.each([3, 6, 12])('TC-R4-C-003: no probation period yet, %i months → 201', async (months) => {
+    const { req, res } = makeReqRes({
+      profile_id: 10, contract_type: 'PROBATIONARY', basic_salary_mur: 25000,
+      probation_clause_included: true, probation_duration_months: months,
+    });
+    await createContract(req, res);
+    expect(getResponse(res).status).toBe(201);
+    expect(m.Contract.create).toHaveBeenCalledWith(
+      expect.objectContaining({ probation_duration_months: months }),
+      expect.anything()
+    );
+  });
+
+  test('TC-R4-C-004: historical 2-month period, explicit 2 months → 201 (legacy record preserved)', async () => {
+    m.ProbationPeriod.findOne.mockResolvedValueOnce({
+      period_id: 6, start_date: '2026-05-01', end_date: '2026-07-01', parent_period_id: null,
+    });
+    m.EvaluationCheckpoint.findAll.mockResolvedValueOnce([{ day_number: 30 }, { day_number: 60 }]);
+    const { req, res } = makeReqRes({
+      profile_id: 10, contract_type: 'PROBATIONARY', basic_salary_mur: 25000,
+      probation_clause_included: true, probation_duration_months: 2,
+    });
+    await createContract(req, res);
+    expect(getResponse(res).status).toBe(201);
+    expect(m.Contract.create).toHaveBeenCalledWith(
+      expect.objectContaining({ probation_duration_months: 2 }),
+      expect.anything()
+    );
+  });
+
+  test('TC-R4-C-005: historical 1-month period, omitted duration → 201 with 1 month inferred', async () => {
+    m.ProbationPeriod.findOne.mockResolvedValueOnce({
+      period_id: 7, start_date: '2026-05-01', end_date: '2026-06-01', parent_period_id: null,
+    });
+    m.EvaluationCheckpoint.findAll.mockResolvedValueOnce([{ day_number: 30 }]);
+    const { req, res } = makeReqRes({
+      profile_id: 10, contract_type: 'PROBATIONARY', basic_salary_mur: 25000,
+      probation_clause_included: true,
+    });
+    await createContract(req, res);
+    expect(getResponse(res).status).toBe(201);
+    expect(m.Contract.create).toHaveBeenCalledWith(
+      expect.objectContaining({ probation_duration_months: 1 }),
+      expect.anything()
+    );
+  });
+
+  test('TC-R4-C-006: Fixed-Term contract still requires contract_end_date (unchanged)', async () => {
+    const { req, res } = makeReqRes({
+      profile_id: 10, contract_type: 'FIXED_TERM', basic_salary_mur: 25000,
+      probation_clause_included: false,
+    });
+    await createContract(req, res);
+    const { status, body } = getResponse(res);
+    expect(status).toBe(400);
+    expect(body.message).toMatch(/contract_end_date/);
+  });
+});

@@ -2,7 +2,7 @@
 // src/controllers/contractController.js
 // Handles employment contract creation, retrieval, and digital signing.
 //
-// WRA 2019 s.13 probation rules are enforced via the enforceProbationClause
+// The no-probation-clause rule is applied via the enforceProbationClause
 // middleware mounted in contractRoutes.js on the POST / route.
 //
 // FR-04 (extended) | NFR-02, NFR-03, NFR-08 | Objective 1
@@ -11,9 +11,13 @@
 const { sequelize, Contract, EmployeeProfile, User, ProbationPeriod, EvaluationCheckpoint } = require('../models');
 const { createAuditLog } = require('../utils/auditLogger');
 const { Op }             = require('sequelize');
+const { LEGACY_PROBATION_MONTHS, SELECTABLE_PROBATION_MONTHS } = require('../utils/probationOptions');
 
-// Permitted probation durations (months) — mirrors frontend CHECKPOINT_MATRIX (spec s.1.4).
-const ALLOWED_PROBATION_MONTHS = new Set([1, 2, 3, 6, 12]);
+// Durations (months) the system can interpret: includes the historical 1- and
+// 2-month records, which must stay readable and usable for duration inference.
+// New selections are limited to SELECTABLE_PROBATION_MONTHS (3, 6, 12); that is
+// enforced below only when no probation period exists yet for the employee.
+const ALLOWED_PROBATION_MONTHS = new Set(LEGACY_PROBATION_MONTHS);
 
 // Checkpoint month-offset arrays for each supported duration.
 // Mirrors the CHECKPOINT_MATRIX in employeeController.js.
@@ -334,6 +338,15 @@ const createContract = async (req, res) => {
         // rather than the submitted value.
         effectiveDurMonths = establishedMonths;
       }
+      // No root period: the duration is a NEW selection, so only 3, 6 or 12 months
+      // are accepted. Legacy 1- and 2-month values are valid only when they match
+      // an already established period (handled above).
+      if (!rootPeriod && durMonths !== null && !SELECTABLE_PROBATION_MONTHS.includes(durMonths)) {
+        return res.status(400).json({
+          success: false,
+          message: `probation_duration_months must be one of: ${SELECTABLE_PROBATION_MONTHS.join(', ')} for a new probation selection. Received: ${durMonths}.`,
+        });
+      }
       // If no root period: effectiveDurMonths retains durMonths ?? 3 (new employee).
     }
 
@@ -412,7 +425,7 @@ const createContract = async (req, res) => {
 
       // ── G07 Area 1 (continued): No-probation reconciliation ───────────────
       // When the contract has no probation clause the employee is PERMANENT from
-      // day one (WRA 2019 s.13).  Any ACTIVE or EXTENDED probation period created
+      // day one (company rule).  Any ACTIVE or EXTENDED probation period created
       // at employee-registration time must be cancelled; its pending checkpoints
       // are cancelled too.  DISMISSED is intentionally NOT used here — the employee
       // is not being dismissed, their probation is simply voided by the contract.

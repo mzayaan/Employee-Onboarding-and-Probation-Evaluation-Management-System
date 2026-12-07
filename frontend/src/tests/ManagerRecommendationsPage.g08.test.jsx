@@ -55,7 +55,7 @@ vi.mock('@/api/directorApi', () => ({
 }));
 
 vi.mock('@/api/reportApi', () => ({
-  downloadReport: vi.fn(),
+  fetchReportPdf: vi.fn(),
 }));
 
 import {
@@ -504,7 +504,7 @@ describe('ManagerRecommendationsPage — G08 regression suite', () => {
 
   // ── TC-FE-G08-013: APPROVED rec shows PDF download; RETURNED does not ─────
 
-  it('TC-FE-G08-013: APPROVED rec shows PDF download button; RETURNED rec does not', async () => {
+  it('TC-FE-G08-013 (R6): APPROVED rec shows NO PDF controls to the manager; Director approval status stays visible', async () => {
     const approvedRec = makeRec({
       rec_id:          2,
       approval_status: 'APPROVED',
@@ -521,9 +521,12 @@ describe('ManagerRecommendationsPage — G08 regression suite', () => {
     const rowButton = screen.getByRole('button', { name: /Alice Brown/i });
     await userEvent.click(rowButton);
 
+    // R6: the internal evaluation report is HR-only, so a manager must see no PDF control.
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Download Evaluation Report/i })).toBeDefined();
+      expect(screen.getAllByText(/Approved/i).length).toBeGreaterThan(0);
     });
+    expect(screen.queryByRole('button', { name: /Download Evaluation Report/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /PDF/i })).toBeNull();
 
     // getRecommendation must NOT have been called (APPROVED rec has canResubmit=false)
     expect(getRecommendation).not.toHaveBeenCalled();

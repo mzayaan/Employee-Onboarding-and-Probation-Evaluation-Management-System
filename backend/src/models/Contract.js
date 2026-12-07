@@ -1,9 +1,9 @@
 // =============================================================================
 // src/models/Contract.js
 // Table: contracts
-// Stores employment contract metadata to enforce WRA 2019 probation rules.
+// Stores employment contract metadata, including the probation clause.
 //
-// Key business rule (WRA 2019 s.13):
+// Key business rule (company policy):
 //   If probation_clause_included = false, employment_status must be set
 //   to PERMANENT immediately and evaluation checkpoints must be blocked.
 //   This is enforced in the employee creation service / controller layer.
@@ -41,13 +41,13 @@ const Contract = sequelize.define('Contract', {
     type: DataTypes.INTEGER,
     allowNull: false,
     defaultValue: 3,
-    comment: 'Configured probation length in months. validateProbationBoundary middleware enforces max 6 months (WRA 2019).',
+    comment: 'Configured probation length in months. validateProbationBoundary middleware accepts 3, 6 or 12 months for new selections; 1 and 2 months remain readable on historical records.',
   },
   probation_clause_included: {
     type: DataTypes.BOOLEAN,
     allowNull: false,
     defaultValue: true,
-    comment: 'WRA 2019 s.13: if false, employee is PERMANENT from day one — service layer must set employment_status = PERMANENT and block checkpoint generation.',
+    comment: 'Company rule: if false, employee is PERMANENT from day one — service layer must set employment_status = PERMANENT and block checkpoint generation.',
   },
   basic_salary_mur: {
     type: DataTypes.DECIMAL(10, 2),

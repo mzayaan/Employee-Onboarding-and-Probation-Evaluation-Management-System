@@ -1,74 +1,49 @@
 // =============================================================================
 // src/middleware/validateProbationBoundary.js
-// WRA 2019 probation compliance guards — two independent validators.
+// Probation guards — two independent validators.
 //
 //  1. validateProbationDuration
-//     Rejects any employee profile creation or update where the probation
-//     period exceeds the 6-month (184-day) statutory limit under WRA 2019.
+//     Validates the probation fields of a new employee request. New probation
+//     records may be 3, 6 or 12 calendar months. Month-based input
+//     (probation_duration_months) and explicit-date input (probation_end_date)
+//     follow the same calendar-month rule from utils/probationOptions.js:
+//     an explicit end date must equal start_date + 3, 6 or 12 calendar months,
+//     and must agree with probation_duration_months when both are sent.
+//     No day-count limit is used. Historical 1- and 2-month records are not
+//     affected: this guard only runs when a new employee is created.
 //
 //  2. enforceProbationClause
-//     Implements WRA 2019 s.13: if a contract record is submitted with
-//     probation_clause_included = false, this middleware sets
-//     req.body.employment_status = 'PERMANENT' so the controller persists
-//     it correctly, and attaches req.skipCheckpointGeneration = true so
-//     the service layer knows not to create 30/60/90-day checkpoints.
+//     If a contract is submitted with probation_clause_included = false, the
+//     employee is treated as PERMANENT from day one: this middleware sets
+//     req.body.employment_status = 'PERMANENT' and
+//     req.skipCheckpointGeneration = true.
 //
 // Usage:
-//   const { validateProbationDuration, enforceProbationClause } = require('../middleware/validateProbationBoundary');
-//
-//   // On employee creation (checks dates):
 //   router.post('/', authenticate, authorize('HR_ADMIN'), validateNIC, validateProbationDuration, createEmployee);
-//
-//   // On contract creation (enforces clause rule):
 //   router.post('/contracts', authenticate, authorize('HR_ADMIN'), enforceProbationClause, createContract);
 //
-// NFR-02 | FR-04 (extended) | WRA 2019 s.13
+// NFR-02 | FR-04 (extended) | FR-11
 // =============================================================================
 
-const MAX_PROBATION_DAYS = 184; // 6 months statutory limit
+const { validateNewProbationSelection } = require('../utils/probationOptions');
 
-/**
- * validateProbationDuration
- *
- * Reads start_date and probation_end_date from req.body.
- * Returns 400 if the gap exceeds MAX_PROBATION_DAYS.
- * Skipped if either date is absent (field-level validation handles that).
- */
 const validateProbationDuration = (req, res, next) => {
-  const { start_date, probation_end_date } = req.body;
+  // Only NEW_EMPLOYEE accounts receive a probation period.
+  const role = req.body && req.body.role;
+  if (role && role !== 'NEW_EMPLOYEE') return next();
 
-  if (!start_date || !probation_end_date) return next();
-
-  const start = new Date(start_date);
-  const end   = new Date(probation_end_date);
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return next();
-
-  const diffMs   = end - start;
-  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-
-  if (diffDays > MAX_PROBATION_DAYS) {
-    return res.status(400).json({
-      success: false,
-      message: `Non-compliance: Probation period of ${diffDays} days exceeds the 6-month statutory maximum (${MAX_PROBATION_DAYS} days) under WRA 2019.`,
-    });
+  const message = validateNewProbationSelection(req.body || {});
+  if (message) {
+    return res.status(400).json({ success: false, message });
   }
-
-  if (diffDays <= 0) {
-    return res.status(400).json({
-      success: false,
-      message: 'probation_end_date must be after start_date.',
-    });
-  }
-
   next();
 };
 
 /**
  * enforceProbationClause
  *
- * WRA 2019 s.13: a contract without a probation clause means the employee
- * is PERMANENT from day one.
+ * A contract without a probation clause means the employee is PERMANENT from
+ * day one (company rule implemented in the service layer).
  *
  * When probation_clause_included === false (or the string 'false'):
  *   - Forces req.body.employment_status = 'PERMANENT'

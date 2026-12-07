@@ -9,7 +9,7 @@
 //   4. Submit — the backend captures the timestamp + client IP and marks
 //      the contract as signed.
 //
-// WRA 2019 s.13 | FR-04 (extended) | NFR-02, NFR-08
+// FR-04 (extended) | NFR-02, NFR-08
 // =============================================================================
 
 import { useEffect, useState } from 'react'
@@ -228,7 +228,7 @@ export default function ContractSigningPage() {
                   label="Probation Duration"
                   value={
                     contract.probation_clause_included
-                      ? `${contract.probation_duration_months ?? 3} month(s) — WRA 2019 s.13`
+                      ? `${contract.probation_duration_months ?? 3} month(s)`
                       : 'No probation clause — permanent from start date'
                   }
                 />

@@ -23,7 +23,8 @@ import {
   returnToManagerByHR,
   getRevisionHistory,
 } from '@/api/directorApi'
-import { downloadReport } from '@/api/reportApi'
+import useReportPreview from '@/hooks/useReportPreview'
+import PdfPreviewDialog from '@/components/shared/PdfPreviewDialog'
 import {
   ClipboardCheck, Loader2, AlertCircle, CheckCircle2,
   ChevronDown, ChevronUp, ThumbsUp, ThumbsDown, RefreshCw, FileDown, History,
@@ -308,27 +309,13 @@ function PendingRow({ rec, onRefresh }) {
 
 // ── All-recommendations mini-table ────────────────────────────────────────────
 function AllRecommendationsTable({ recs }) {
-  const [downloadingId, setDownloadingId] = useState(null)
-  const [dlErr,         setDlErr]         = useState(null)
+  // R6: the internal report is previewed (authenticated) before it can be saved.
+  const { busyId, error: dlErr, preview, openPreview, closePreview } = useReportPreview()
 
-  const handleDownload = async (r) => {
+  const handlePreview = (r) => {
     const periodId = r.probationPeriod?.period_id
-    if (!periodId) return
-    setDownloadingId(r.rec_id); setDlErr(null)
-    try {
-      const blob = await downloadReport(periodId)
-      const url  = URL.createObjectURL(blob)
-      const a    = document.createElement('a')
-      a.href     = url
-      const empName = `${r.probationPeriod?.employeeProfile?.user?.first_name ?? 'employee'}-${r.probationPeriod?.employeeProfile?.user?.last_name ?? ''}`.toLowerCase().replace(/\s+/g, '-')
-      a.download = `probation-report-${empName}-${periodId}.pdf`
-      a.click()
-      URL.revokeObjectURL(url)
-    } catch {
-      setDlErr('Report download failed. It may not have been generated yet.')
-    } finally {
-      setDownloadingId(null)
-    }
+    const empName = `${r.probationPeriod?.employeeProfile?.user?.first_name ?? 'employee'}-${r.probationPeriod?.employeeProfile?.user?.last_name ?? ''}`.toLowerCase().replace(/\s+/g, '-')
+    openPreview(periodId, `probation-report-${empName}-${periodId}.pdf`)
   }
 
   if (!recs.length) return null
@@ -358,7 +345,7 @@ function AllRecommendationsTable({ recs }) {
           {recs.map((r) => {
             const emp = r.probationPeriod?.employeeProfile
             const isApproved = r.approval_status === 'APPROVED'
-            const isDownloading = downloadingId === r.rec_id
+            const isDownloading = busyId != null && busyId === r.probationPeriod?.period_id
             return (
               <tr key={r.rec_id} className="hover:bg-slate-50/60 transition-colors">
                 <td className="px-5 py-3 font-medium text-slate-700">
@@ -376,13 +363,13 @@ function AllRecommendationsTable({ recs }) {
                     <button
                       type="button"
                       disabled={isDownloading}
-                      onClick={() => handleDownload(r)}
+                      onClick={() => handlePreview(r)}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50 transition-colors"
                     >
                       {isDownloading
                         ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         : <FileDown className="h-3.5 w-3.5" />}
-                      PDF
+                      Preview PDF
                     </button>
                   )}
                 </td>
@@ -391,6 +378,14 @@ function AllRecommendationsTable({ recs }) {
           })}
         </tbody>
       </table>
+      {preview && (
+        <PdfPreviewDialog
+          blob={preview.blob}
+          fileName={preview.fileName}
+          title="Evaluation report preview"
+          onClose={closePreview}
+        />
+      )}
     </div>
   )
 }

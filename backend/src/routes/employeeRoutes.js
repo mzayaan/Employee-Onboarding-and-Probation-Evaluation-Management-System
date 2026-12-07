@@ -3,7 +3,7 @@
 // FR-01, FR-04 | NFR-02, NFR-03
 // Updated: validateNIC and validateProbationDuration injected on POST /
 //          to enforce Mauritian NIC format and WRA 2019 probation duration
-//          boundary (max 6 months) at the API layer.
+//          selection (3, 6 or 12 calendar months) at the API layer.
 // =============================================================================
 
 const express      = require('express');
@@ -40,7 +40,7 @@ router.get('/managers', authorize('HR_ADMIN'), listManagers);
 // A02 fix: uploadImage (Multer) runs first so req.body is populated for
 //          multipart/form-data requests before validators read it.
 // validateNIC: checks Mauritian NIC format (FR-04 / NFR-02)
-// validateProbationDuration: enforces WRA 2019 s.13 max 6-month probation (NFR-08)
+// validateProbationDuration: new probation must be 3, 6 or 12 calendar months (FR-11)
 // validateSalary: rejects non-finite, negative, or below-minimum salary_monthly (A03)
 // referenceDateField: 'start_date' — apply whichever minimum is effective on or before
 // the employee's start date, so a future minimum that takes effect before employment

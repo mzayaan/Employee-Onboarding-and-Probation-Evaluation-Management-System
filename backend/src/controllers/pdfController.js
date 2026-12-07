@@ -125,11 +125,27 @@ function progressBar(doc, x, y, barW, pct, color) {
 
 // =============================================================================
 // GET /api/reports/period/:periodId
+// Internal probation evaluation report. HR_ADMIN only (R6).
+//
+// The same response serves both the authenticated in-app preview and the file
+// save: the client fetches it once as a blob, shows it in a preview dialog and
+// may then save that blob locally. Saving a blob on the client does not call the
+// server again, so the server records ONE event per request (REPORT_GENERATED,
+// "generated and delivered to the HR_ADMIN requester"); it cannot tell whether
+// the user then only viewed the file or also saved it.
+//
 // FR-15, FR-16 | NFR-02, NFR-03
 // =============================================================================
 const generateReport = async (req, res) => {
   const { periodId } = req.params;
-  const { role, user_id, first_name, last_name } = req.user;
+  const { role, user_id, first_name, last_name } = req.user || {};
+
+  // Defence in depth: the route already applies authorize('HR_ADMIN'). The check
+  // is repeated here, before any data is loaded, so the controller can never
+  // serve the internal report to another role if it is mounted elsewhere.
+  if (role !== 'HR_ADMIN') {
+    return res.status(403).json({ success: false, message: 'Access denied. The internal evaluation report is restricted to HR administrators.' });
+  }
 
   try {
     // ── Load full probation data ──────────────────────────────────────────
@@ -202,11 +218,6 @@ const generateReport = async (req, res) => {
 
     if (!period) {
       return res.status(404).json({ success: false, message: 'Probation period not found.' });
-    }
-
-    // ── Access control (NFR-03) ───────────────────────────────────────────
-    if (role === 'LINE_MANAGER' && period.employeeProfile?.manager_id !== user_id) {
-      return res.status(403).json({ success: false, message: 'Access denied.' });
     }
 
     // ── G42-CYCLE: select the latest APPROVED recommendation cycle ─────────
@@ -342,7 +353,10 @@ const generateReport = async (req, res) => {
     const doc = new PDFDocument({ margin: MARGIN, size: 'A4', bufferPages: true });
     const filename = `probation-report-${employeeName.replace(/\s+/g, '-')}-${new Date().toISOString().slice(0, 10)}.pdf`;
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+    // The report contains confidential assessment data: never cache or sniff it.
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     doc.pipe(res);
 
     let byteCount = 0;
@@ -1016,7 +1030,7 @@ const generateReport = async (req, res) => {
       await createAuditLog({
         userId:      user_id,
         actionType:  'REPORT_GENERATED',
-        description: `PDF probation report generated for period_id ${periodId} (${employeeName}) by ${first_name} ${last_name} [${role}]. Size: ${byteCount} bytes.`,
+        description: `PDF probation report generated and delivered to the requesting HR administrator for period_id ${periodId} (${employeeName}) by ${first_name} ${last_name} [${role}]. Size: ${byteCount} bytes. (Preview and local save use the same response; the server does not record a separate download event.)`,
         ipAddress:   getIp(req),
       }).catch(() => {});
 
@@ -1024,7 +1038,6 @@ const generateReport = async (req, res) => {
       GeneratedReport.create({
         period_id:     Number.parseInt(periodId, 10),
         generated_by:  user_id,
-        file_name:     filename,
         generated_at:  new Date(),
       }).catch(() => {});
     });
