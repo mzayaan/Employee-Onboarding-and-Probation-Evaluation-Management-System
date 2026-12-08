@@ -52,6 +52,21 @@ describe('useReportPreview', () => {
     expect(result.current.error).toMatch(/Access denied|approved/i)
   })
 
+  it('TC-R6-FE-003b: a dropped connection is reported as unreachable, not as a missing checkpoint', async () => {
+    get.mockRejectedValue(new Error('Network Error'))
+    const { result } = renderHook(() => useReportPreview())
+    await act(async () => { await result.current.openPreview(5, 'r.pdf') })
+    expect(result.current.error).toMatch(/Could not reach the server/i)
+    expect(result.current.preview).toBeNull()
+  })
+
+  it('TC-R6-FE-003c: a 400 (no completed checkpoint) keeps the checkpoint hint', async () => {
+    get.mockRejectedValue({ response: { status: 400, data: new Blob(['{}']) } })
+    const { result } = renderHook(() => useReportPreview())
+    await act(async () => { await result.current.openPreview(5, 'r.pdf') })
+    expect(result.current.error).toMatch(/checkpoint/i)
+  })
+
   it('TC-R6-FE-004: no request is made without a period id', async () => {
     const { result } = renderHook(() => useReportPreview())
     await act(async () => { await result.current.openPreview(undefined, 'r.pdf') })
@@ -95,3 +110,44 @@ describe('PdfPreviewDialog', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 })
+
+
+describe('Independent review preview races', () => {
+  function deferred(){let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};}
+  it('Independent review: older report response cannot replace the most recently requested employee',async()=>{
+    const a=deferred(), b=new Blob(['report B']);
+    get.mockImplementation(url=>url.endsWith('/1')?a.promise:Promise.resolve({data:b}));
+    const {result}=renderHook(()=>useReportPreview());
+    let pendingA;
+    act(()=>{pendingA=result.current.openPreview(1,'A.pdf');});
+    await act(async()=>{await result.current.openPreview(2,'B.pdf');});
+    expect(result.current.preview.fileName).toBe('B.pdf');
+    await act(async()=>{a.resolve({data:new Blob(['report A'])});await pendingA;});
+    console.log('REPRO_STALE_PREVIEW',result.current.preview.fileName);
+    expect(result.current.preview.fileName).toBe('B.pdf');
+  });
+  it('Independent review: closing a preview prevents an older pending response reopening it',async()=>{
+    const a=deferred();
+    get.mockImplementation(url=>url.endsWith('/1')?a.promise:Promise.resolve({data:new Blob(['B'])}));
+    const {result}=renderHook(()=>useReportPreview());
+    let pendingA;
+    act(()=>{pendingA=result.current.openPreview(1,'A.pdf');});
+    await act(async()=>{await result.current.openPreview(2,'B.pdf');});
+    act(()=>result.current.closePreview());
+    await act(async()=>{a.resolve({data:new Blob(['A'])});await pendingA;});
+    expect(result.current.preview).toBeNull();
+  });
+  it('Independent review: completion of an older request must not clear a newer loading state',async()=>{
+    const a=deferred(),b=deferred();
+    get.mockImplementation(url=>url.endsWith('/1')?a.promise:b.promise);
+    const {result}=renderHook(()=>useReportPreview());
+    let pendingA,pendingB;
+    act(()=>{pendingA=result.current.openPreview(1,'A.pdf');});
+    act(()=>{pendingB=result.current.openPreview(2,'B.pdf');});
+    await act(async()=>{a.resolve({data:new Blob(['A'])});await pendingA;});
+    const observed=result.current.busyId;
+    await act(async()=>{b.resolve({data:new Blob(['B'])});await pendingB;});
+    console.log('REPRO_STALE_BUSY',observed);
+    expect(observed).toBe(2);
+  });
+});

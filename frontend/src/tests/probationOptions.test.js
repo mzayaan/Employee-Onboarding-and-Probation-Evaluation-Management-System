@@ -29,3 +29,43 @@ describe('probation options (R4)', () => {
     expect(CHECKPOINT_MATRIX[2]).toEqual([1, 2])
   })
 })
+
+import { contractProbationChoice, deriveProbationMonths } from '@/lib/probationOptions'
+
+describe('contract form probation choice (R4)', () => {
+  const period = (start, end, extra = {}) => ({ period_id: 1, start_date: start, end_date: end, status: 'ACTIVE', ...extra })
+
+  it('offers a 3/6/12 selection when the employee has no probation period', () => {
+    expect(contractProbationChoice([])).toEqual({ mode: 'new', months: null })
+    expect(contractProbationChoice(undefined)).toEqual({ mode: 'new', months: null })
+    expect(contractProbationChoice([period('2026-01-01', '2026-02-01', { status: 'CANCELLED' })]).mode).toBe('new')
+  })
+
+  it.each([[3, '2026-06-01', '2026-09-01'], [6, '2026-06-01', '2026-12-01'], [12, '2026-06-01', '2027-06-01']])(
+    'keeps the established %i-month duration read-only',
+    (months, start, end) => {
+      expect(contractProbationChoice([period(start, end)])).toEqual({ mode: 'established', months })
+    })
+
+  it.each([[1, '2025-01-01', '2025-02-01'], [2, '2025-01-01', '2025-03-01']])(
+    'preserves a historical %i-month period instead of forcing a replacement',
+    (months, start, end) => {
+      expect(contractProbationChoice([period(start, end)])).toEqual({ mode: 'established', months })
+    })
+
+  it('does not infer a duration for an extended period; the server derives it', () => {
+    expect(contractProbationChoice([period('2026-06-01', '2026-11-30', { status: 'EXTENDED' })]))
+      .toEqual({ mode: 'inherit', months: null })
+  })
+
+  it('does not read an extension-mutated end date as the original duration (3-month period extended to 6 months of dates)', () => {
+    expect(contractProbationChoice([period('2025-10-01', '2026-04-01', { status: 'EXTENDED' })]))
+      .toEqual({ mode: 'inherit', months: null })
+    expect(contractProbationChoice([period('2025-10-01', '2026-04-01', { status: 'CONFIRMED' })]).mode).toBe('inherit')
+  })
+
+  it('handles month-end clamping and ISO date-times', () => {
+    expect(deriveProbationMonths('2027-08-31T00:00:00.000Z', '2028-02-29')).toBe(6)
+    expect(deriveProbationMonths('2026-06-01', '2026-06-02')).toBeNull()
+  })
+})

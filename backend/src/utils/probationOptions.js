@@ -94,6 +94,7 @@ function validateNewProbationSelection({ start_date, probation_end_date, probati
 module.exports = {
   SELECTABLE_PROBATION_MONTHS,
   LEGACY_PROBATION_MONTHS,
+  toIsoDate,
   addCalendarMonths,
   isSelectableProbationMonths,
   matchProbationMonths,

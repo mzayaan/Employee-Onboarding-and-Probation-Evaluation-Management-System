@@ -13,6 +13,8 @@
 //   TC-R4-E-006  checkpoint_days (legacy day offsets) rejected for new records
 //   TC-R4-E-007  Fixed-Term / Contract employment type and end date unaffected
 //   TC-R4-E-008  profile update does not re-validate a stored 1/2-month end date
+//   TC-R4-E-009..016  PUT /:id/profile cannot bypass R4 through an explicit end date
+//                (the only write path that accepted an arbitrary end date)
 //
 // FR-04 | FR-11 | Objective 2
 // =============================================================================
@@ -111,6 +113,7 @@ jest.mock('../models', () => {
     },
     EvaluationCheckpoint: {
       bulkCreate: jest.fn().mockResolvedValue([]),
+      findOne:    jest.fn().mockResolvedValue(null),
     },
     LeaveBalance: {
       create:       jest.fn().mockResolvedValue({}),
@@ -175,6 +178,8 @@ beforeEach(() => {
     effective_date: '2026-01-01',
   });
   mockedModels.User.findOne.mockResolvedValue(null);
+  mockedModels.ProbationPeriod.findOne.mockResolvedValue(null);
+  mockedModels.EvaluationCheckpoint.findOne.mockResolvedValue(null);
 });
 
 const post = (body) => request.post('/api/employees').send({ ...validEmployeeBase(), ...body });
@@ -273,5 +278,195 @@ describe('R4 — new employee probation selection', () => {
     });
     expect(res.status).not.toBe(400);
     expect(update).toHaveBeenCalledWith(expect.objectContaining({ probation_end_date: '2026-02-01' }));
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Existing-record end-date edits: PUT /api/employees/:id/profile
+// Other write paths: createEmployee (validated above) and the Director's
+// approveRecommendation(EXTEND), which is not reachable through this route.
+// ─────────────────────────────────────────────────────────────────────────────
+describe('R4 — editing an existing probation end date cannot bypass the rule', () => {
+  const makeProfile = (over = {}) => {
+    const update = jest.fn().mockResolvedValue(undefined);
+    const profile = {
+      profile_id: 1, job_title: 'Dev', employment_status: 'ACTIVE',
+      start_date: '2026-06-01', probation_end_date: '2026-09-01', update, ...over,
+    };
+    mockedModels.EmployeeProfile.findByPk.mockResolvedValueOnce(profile);
+    return profile;
+  };
+  const put = (body) => request.put('/api/employees/1/profile').send(body);
+  const periodUpdate = jest.fn();
+
+  beforeEach(() => {
+    periodUpdate.mockReset().mockResolvedValue(undefined);
+  });
+
+  test.each(['2027-02-01', '2026-10-01', '2026-09-02', '2026-06-02'])(
+    'TC-R4-E-009: 3-month record, end date edited to %s (not 3/6/12 months) → 400, nothing written',
+    async (end) => {
+      const profile = makeProfile();
+      const res = await put({ start_date: '2026-06-01', probation_end_date: end });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toMatch(/3, 6, 12 calendar months/);
+      expect(profile.update).not.toHaveBeenCalled();
+    }
+  );
+
+  test('TC-R4-E-009b: a 20-month end date is rejected through the same rule', async () => {
+    const profile = makeProfile();
+    const res = await put({ probation_end_date: '2028-02-01' });
+    expect(res.status).toBe(400);
+    expect(profile.update).not.toHaveBeenCalled();
+  });
+
+  // Deliberately changed expectation (was: a valid 6-month edit was accepted and synced to the
+  // period). Rescheduling through the generic profile endpoint left the period's checkpoints
+  // (30/60/90) inconsistent with the new end date and broke contract creation, so once a
+  // probation period exists the edit is rejected. Without a period the R4 rule still applies.
+  test('TC-R4-E-010: once a probation period exists, a date edit (even to a valid 6-month end) is rejected (409)', async () => {
+    const profile = makeProfile();
+    mockedModels.ProbationPeriod.findOne.mockResolvedValue({ period_id: 5, status: 'ACTIVE', update: periodUpdate });
+    const res = await put({ start_date: '2026-06-01', probation_end_date: '2026-12-01' });
+    expect(res.status).toBe(409);
+    expect(res.body.message).toMatch(/once a probation period exists/);
+    expect(profile.update).not.toHaveBeenCalled();
+    expect(periodUpdate).not.toHaveBeenCalled();
+  });
+
+  test('TC-R4-E-010b: with no probation period, a valid 6-month end date is accepted', async () => {
+    const profile = makeProfile();
+    const res = await put({ start_date: '2026-06-01', probation_end_date: '2026-12-01' });
+    expect(res.status).toBe(200);
+    expect(profile.update).toHaveBeenCalledWith(expect.objectContaining({ probation_end_date: '2026-12-01' }));
+  });
+
+  test('TC-R4-E-011: unchanged historical dates (non-3/6/12) are preserved when other fields change', async () => {
+    const profile = makeProfile({ start_date: '2025-01-10', probation_end_date: '2025-04-20' });
+    const res = await put({ job_title: 'Senior Dev', start_date: '2025-01-10T00:00:00.000Z', probation_end_date: '2025-04-20' });
+    expect(res.status).toBe(200);
+    expect(profile.update).toHaveBeenCalledWith(expect.objectContaining({ probation_end_date: '2025-04-20' }));
+  });
+
+  test('TC-R4-E-012: a legacy 1-month record may keep its legacy duration when the start date moves', async () => {
+    const profile = makeProfile({ start_date: '2026-01-01', probation_end_date: '2026-02-01' });
+    const res = await put({ start_date: '2026-01-15', probation_end_date: '2026-02-15' });
+    expect(res.status).toBe(200);
+    expect(profile.update).toHaveBeenCalledWith(expect.objectContaining({ probation_end_date: '2026-02-15' }));
+  });
+
+  test('TC-R4-E-012b: a legacy 1-month record cannot be edited into a different non-3/6/12 duration', async () => {
+    const profile = makeProfile({ start_date: '2026-01-01', probation_end_date: '2026-02-01' });
+    const res = await put({ probation_end_date: '2026-03-01' });
+    expect(res.status).toBe(400);
+    expect(profile.update).not.toHaveBeenCalled();
+  });
+
+  test('TC-R4-E-013: moving only the start date so the duration is no longer 3/6/12 → 400', async () => {
+    const profile = makeProfile();
+    const res = await put({ start_date: '2026-01-01' });
+    expect(res.status).toBe(400);
+    expect(profile.update).not.toHaveBeenCalled();
+  });
+
+  describe('Director-approved extensions', () => {
+    // After approveRecommendation(EXTEND) the end date is original + 90 days.
+    const extended = () => makeProfile({ employment_status: 'EXTENDED', probation_end_date: '2026-11-30' });
+
+    test('TC-R4-E-014: HR cannot overwrite an extended end date (409); nothing written', async () => {
+      const profile = extended();
+      const res = await put({ start_date: '2026-06-01', probation_end_date: '2026-12-01' });
+      expect(res.status).toBe(409);
+      expect(res.body.message).toMatch(/once a probation period exists/);
+      expect(profile.update).not.toHaveBeenCalled();
+    });
+
+    test('TC-R4-E-014b: extension detected from period status or an Extension Review checkpoint', async () => {
+      makeProfile({ probation_end_date: '2026-11-30' });
+      mockedModels.ProbationPeriod.findOne.mockResolvedValue({ period_id: 5, status: 'EXTENDED' });
+      expect((await put({ probation_end_date: '2026-12-15' })).status).toBe(409);
+
+      makeProfile({ probation_end_date: '2026-11-30' });
+      mockedModels.ProbationPeriod.findOne.mockResolvedValue({ period_id: 5, status: 'CONFIRMED' });
+      mockedModels.EvaluationCheckpoint.findOne.mockResolvedValue({ checkpoint_id: 9 });
+      expect((await put({ probation_end_date: '2026-12-15' })).status).toBe(409);
+    });
+
+    test('TC-R4-E-014c: chronology is validated on extended records (start after unchanged end → 400)', async () => {
+      const profile = extended();
+      const res = await put({ start_date: '2027-01-01' });
+      expect(res.status).toBe(400);
+      expect(profile.update).not.toHaveBeenCalled();
+    });
+
+    test('TC-R4-E-015: the extended end date is NOT forced into 3/6/12 — unchanged value saves normally', async () => {
+      const profile = extended();
+      const res = await put({ job_title: 'Dev II', start_date: '2026-06-01', probation_end_date: '2026-11-30' });
+      expect(res.status).toBe(200);
+      expect(profile.update).toHaveBeenCalledWith(expect.objectContaining({ probation_end_date: '2026-11-30' }));
+    });
+  });
+
+  test('TC-R4-E-016: clearing the end date or sending an invalid date is rejected', async () => {
+    const p1 = makeProfile();
+    expect((await put({ probation_end_date: '' })).status).toBe(400);
+    expect(p1.update).not.toHaveBeenCalled();
+    const p2 = makeProfile();
+    expect((await put({ probation_end_date: 'not-a-date' })).status).toBe(400);
+    expect(p2.update).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('Independent review reproductions', () => {
+  function fixture({start='2026-06-01',end='2026-09-01',status='ACTIVE',employment='ON_PROBATION',extension=false}={}) {
+    const profile={profile_id:1,user_id:42,job_title:'Dev',employment_status:employment,start_date:start,probation_end_date:end};
+    profile.update=jest.fn(async values=>{Object.assign(profile,values);return profile;});
+    const period={period_id:5,profile_id:1,parent_period_id:null,start_date:start,end_date:end,status};
+    period.update=jest.fn(async values=>{Object.assign(period,values);return period;});
+    mockedModels.EmployeeProfile.findByPk.mockReset().mockResolvedValue(profile);
+    mockedModels.ProbationPeriod.findOne.mockReset().mockImplementation(async()=>period);
+    mockedModels.EvaluationCheckpoint.findOne.mockReset().mockResolvedValue(extension?{checkpoint_label:'Extension Review'}:null);
+    const checkpoints=[1,2,3].map(n=>({day_number:n*30,checkpoint_label:`Month ${n} Review`}));
+    if(extension)checkpoints.push({day_number:180,checkpoint_label:'Extension Review'});
+    mockedModels.EvaluationCheckpoint.findAll=jest.fn(async()=>checkpoints);
+    return {profile,period,checkpoints};
+  }
+  const contractBody={profile_id:1,contract_type:'PROBATIONARY',probation_clause_included:true,basic_salary_mur:25000};
+
+  test('Independent review: extended original 3-month period remains contract-creatable through actual form duration choice', async()=>{
+    const {period}=fixture({start:'2025-10-01',end:'2026-04-01',status:'EXTENDED',employment:'EXTENDED',extension:true});
+    const {execFileSync}=require('child_process');
+    const {pathToFileURL}=require('url');
+    const {resolve}=require('path');
+    const moduleUrl=pathToFileURL(resolve(__dirname,'../../../frontend/src/lib/probationOptions.js')).href;
+    const script=`import {contractProbationChoice} from ${JSON.stringify(moduleUrl)};console.log(JSON.stringify(contractProbationChoice(${JSON.stringify([period])})));`;
+    const choice=JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',script],{encoding:'utf8'}));
+    const payload={...contractBody,...(choice.mode==='established'?{probation_duration_months:choice.months}:{})};
+    const res=await request.post('/api/contracts').send(payload);
+    console.log('REPRO_EXTENDED_FORM',JSON.stringify({choice,status:res.status,body:res.body}));
+    expect(res.status).toBe(201);
+  });
+
+  test('Independent review: an accepted profile reschedule preserves consistency with contract creation', async()=>{
+    const {profile,period,checkpoints}=fixture();
+    const edit=await request.put('/api/employees/1/profile').send({start_date:'2026-06-01',probation_end_date:'2026-12-01'});
+    if(edit.status!==200){
+      expect([400,409]).toContain(edit.status);
+      expect(profile.update).not.toHaveBeenCalled();
+      return;
+    }
+    const res=await request.post('/api/contracts').send({...contractBody,probation_duration_months:6});
+    console.log('REPRO_RESCHEDULE',JSON.stringify({editStatus:edit.status,start:period.start_date,end:period.end_date,checkpointDays:checkpoints.map(c=>c.day_number),contractStatus:res.status,body:res.body}));
+    expect(res.status).toBe(201);
+  });
+
+  test('Independent review: extended probation rejects a start date after its end date', async()=>{
+    const {profile}=fixture({end:'2026-11-30',status:'EXTENDED',employment:'EXTENDED',extension:true});
+    const res=await request.put('/api/employees/1/profile').send({start_date:'2027-01-01'});
+    console.log('REPRO_REVERSED_DATES',JSON.stringify({status:res.status,savedStart:profile.start_date,savedEnd:profile.probation_end_date}));
+    expect([400,409]).toContain(res.status);
+    expect(profile.update).not.toHaveBeenCalled();
   });
 });

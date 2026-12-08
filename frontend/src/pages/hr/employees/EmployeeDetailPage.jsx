@@ -10,6 +10,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import AppShell from '@/components/shared/AppShell'
 import { useAuth } from '@/context/AuthContext'
 import { getEmployee, updateEmployeeProfile, getDepartments, getManagers } from '@/api/employeeApi'
+import { PROBATION_DURATION_OPTIONS, DEFAULT_PROBATION_MONTHS, contractProbationChoice } from '@/lib/probationOptions'
 import { addAttendanceRecord, getAttendanceByPeriod } from '@/api/attendanceApi'
 import { getProbationByProfile } from '@/api/evaluationApi'
 import useReportPreview from '@/hooks/useReportPreview'
@@ -366,7 +367,10 @@ function ProbationCheckpointsSection({ profileId }) {
 }
 
 // ── Contract section sub-component (FR-04 extended) ──────────
-function ContractSection({ profileId }) {
+function ContractSection({ profileId, probationPeriods }) {
+  // R4: new selections are 3/6/12; an existing (possibly historical 1-/2-month)
+  // period keeps its established duration.
+  const probChoice = contractProbationChoice(probationPeriods)
   const [contract,    setContract]    = useState(null)
   const [loading,     setLoading]     = useState(true)
   const [showForm,    setShowForm]    = useState(false)
@@ -379,7 +383,7 @@ function ContractSection({ profileId }) {
     start_date:                '',
     contract_end_date:         '',
     probation_clause_included: true,
-    probation_duration_months: 3,
+    probation_duration_months: DEFAULT_PROBATION_MONTHS,
     notice_period_days:        14,
     contract_reference:        '',
   })
@@ -413,7 +417,11 @@ function ContractSection({ profileId }) {
                                      ? (form.contract_end_date || undefined)
                                      : undefined,
         probation_clause_included: form.probation_clause_included,
-        probation_duration_months: Number(form.probation_duration_months),
+        // Only a NEW probation sends the selected duration. For an existing period
+        // the server derives the original duration from its evaluation schedule.
+        ...(probChoice.mode === 'new'
+          ? { probation_duration_months: Number(form.probation_duration_months) }
+          : {}),
         notice_period_days:        Number(form.notice_period_days),
         contract_reference:        form.contract_reference || undefined,
       })
@@ -574,16 +582,32 @@ function ContractSection({ profileId }) {
             </div>
             )}
             <div>
-              <label htmlFor="contract-probation-months" className="mb-1 block text-xs font-medium text-slate-600">Probation Duration (months)</label>
-              <input
-                id="contract-probation-months"
-                type="number"
-                min="1"
-                max="12"
-                value={form.probation_duration_months}
-                onChange={setField('probation_duration_months')}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-              />
+              <label htmlFor="contract-probation-months" className="mb-1 block text-xs font-medium text-slate-600">Probation Duration</label>
+              {probChoice.mode === 'new' ? (
+                <select
+                  id="contract-probation-months"
+                  value={form.probation_duration_months}
+                  onChange={setField('probation_duration_months')}
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                >
+                  {PROBATION_DURATION_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+              ) : (
+                <>
+                  <input
+                    id="contract-probation-months"
+                    type="text"
+                    readOnly
+                    value={probChoice.mode === 'established' ? `${probChoice.months} month${probChoice.months === 1 ? '' : 's'}` : 'As established at registration'}
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600 outline-none"
+                  />
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    This employee already has a probation period; its duration is kept and cannot be changed here.
+                  </p>
+                </>
+              )}
             </div>
             <div>
               <label htmlFor="contract-notice-days" className="mb-1 block text-xs font-medium text-slate-600">Notice Period (days)</label>
@@ -1146,7 +1170,7 @@ export default function EmployeeDetailPage() {
 
           {/* Employment contract — HR Admin only (FR-04 extended) */}
           {!isManager && (
-            <ContractSection profileId={employee.profile_id} />
+            <ContractSection profileId={employee.profile_id} probationPeriods={employee.probationPeriods} />
           )}
 
           {/* Leave balance — HR Admin + Line Manager (FR-04 extended | WRA 2019 s.45–47) */}

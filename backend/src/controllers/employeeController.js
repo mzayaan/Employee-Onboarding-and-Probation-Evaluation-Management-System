@@ -15,7 +15,7 @@ const { createAuditLog }                                    = require('../utils/
 const { validatePasswordStrength }                          = require('../utils/passwordValidator');
 const { sendWelcomeEmail, sendManagerAssignmentEmail }      = require('../utils/mailer');
 const { generateSecurePassword }                            = require('../utils/generatePassword');
-const { addCalendarMonths, validateNewProbationSelection, matchProbationMonths } = require('../utils/probationOptions');
+const { addCalendarMonths, validateNewProbationSelection, matchProbationMonths, toIsoDate } = require('../utils/probationOptions');
 
 // NFR-03 / NFR-08 — Fields that must not be exposed to LINE_MANAGER or DIRECTOR.
 // HR_ADMIN and the employee themselves retain full access.
@@ -751,6 +751,79 @@ const getEmployee = async (req, res) => {
 };
 
 // =============================================================================
+// checkProbationDateChange (R4 write-path guard for PUT /:id/profile)
+//
+// The generic profile endpoint must not reschedule probation. Rules:
+//   - Values that are not changing are never re-validated (historical records,
+//     including legacy 1-/2-month and odd imported dates, stay untouched).
+//   - Chronology is always checked on the resulting dates, extended or not:
+//     the probation end date must be after the start date.
+//   - Once a probation period exists for the profile (including an extended
+//     one), start/end dates cannot be changed here. The period dates and its
+//     evaluation checkpoints are generated together at registration, and the
+//     only legitimate change afterwards is the Director-approved extension, so
+//     editing the profile copy would leave them inconsistent.
+//   - A profile with no probation period (nothing to keep consistent) may still
+//     only carry a 3-, 6- or 12-month end date; a legacy 1-/2-month record keeps
+//     its own legacy duration.
+// Returns { status, message } on rejection, or null when the edit is allowed.
+// =============================================================================
+async function checkProbationDateChange(profileId, profile, { start_date, probation_end_date }) {
+  if (start_date === undefined && probation_end_date === undefined) return null;
+
+  const norm     = (v) => (v === undefined || v === null || v === '' ? null : toIsoDate(String(v)));
+  const curStart = norm(profile.start_date);
+  const curEnd   = norm(profile.probation_end_date);
+  const newStart = start_date          !== undefined ? norm(start_date)          : curStart;
+  const newEnd   = probation_end_date  !== undefined ? norm(probation_end_date)  : curEnd;
+
+  if (newStart === curStart && newEnd === curEnd) return null;
+
+  // A supplied but unparseable date is not a valid selection.
+  if ((start_date !== undefined && start_date !== null && start_date !== '' && !newStart) ||
+      (probation_end_date !== undefined && probation_end_date !== null && probation_end_date !== '' && !newEnd)) {
+    return { status: 400, message: 'start_date and probation_end_date must be valid YYYY-MM-DD dates.' };
+  }
+
+  // Chronology of the resulting dates (applies to extended records as well).
+  if (newStart && newEnd && newEnd <= newStart) {
+    return { status: 400, message: 'Probation end date must be after the start date.' };
+  }
+
+  // Existing probation period (or an approved extension): no rescheduling here.
+  const period = await ProbationPeriod.findOne({
+    where: { profile_id: profileId, parent_period_id: null, status: { [Op.not]: 'CANCELLED' } },
+  });
+  const hasSchedule = !!period || profile.employment_status === 'EXTENDED';
+  if (!hasSchedule) return validateUnscheduledEnd({ curStart, curEnd, newStart, newEnd });
+  return {
+    status: 409,
+    message: 'Probation dates cannot be changed through the profile once a probation period exists. '
+      + 'The evaluation schedule is fixed at registration and is only extended through Director approval.',
+  };
+}
+
+// Profiles with no probation period: end date must still follow the R4 rule.
+function validateUnscheduledEnd({ curStart, curEnd, newStart, newEnd }) {
+  if (newEnd === null) {
+    return curEnd === null ? null : { status: 400, message: 'probation_end_date cannot be cleared.' };
+  }
+  if (newStart === null) {
+    return { status: 400, message: 'start_date is required to validate probation_end_date.' };
+  }
+  if (matchProbationMonths(newStart, newEnd) !== null) return null;
+
+  // A historical 1-/2-month record may keep its own legacy duration.
+  const legacy = curStart && curEnd ? matchProbationMonths(curStart, curEnd, [1, 2]) : null;
+  if (legacy !== null && matchProbationMonths(newStart, newEnd, [legacy]) !== null) return null;
+
+  return {
+    status:  400,
+    message: 'probation_end_date must be exactly 3, 6, 12 calendar months after start_date.',
+  };
+}
+
+// =============================================================================
 // PUT /api/employees/:id/profile
 // Updates an employee's profile fields. HR_ADMIN only.
 // FR-04, FR-21
@@ -790,6 +863,12 @@ const updateEmployeeProfile = async (req, res) => {
           message: 'Probation end date must be after the start date.',
         });
       }
+    }
+
+    // R4: an explicit date edit must not bypass the 3/6/12-month rule.
+    const dateIssue = await checkProbationDateChange(id, profile, { start_date, probation_end_date });
+    if (dateIssue) {
+      return res.status(dateIssue.status).json({ success: false, message: dateIssue.message });
     }
 
     // Validate gender if supplied (must match EmployeeProfile ENUM)
