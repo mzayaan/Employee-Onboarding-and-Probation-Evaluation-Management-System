@@ -251,7 +251,41 @@ function shouldRenderProgressBar(c) {
   return !c.weightUnresolvable && c.weightedScore != null;
 }
 
+/**
+ * checkpointHeaderLines
+ * Column-header text for each checkpoint in the criteria table, taken from the
+ * checkpoint's own label (never a position counter), so a six-month period shows
+ * "MONTH 2 / MONTH 4 / MONTH 6" and an extension review stays identifiable.
+ *
+ *   "Month 2 Review"    -> ['MONTH', '2']
+ *   "Extension Review"  -> ['EXTENSION']
+ *   "Day-30 Review"     -> ['DAY', '30']
+ *
+ * If two columns would read identically (for example two extension reviews) the
+ * checkpoint's day number is added as a second line so they remain distinct.
+ *
+ * @param {Array<{checkpoint_label?: string, day_number?: number}>} cps
+ * @returns {string[][]} one array of 1-2 lines per checkpoint
+ */
+function checkpointHeaderLines(cps) {
+  const base = cps.map((cp) => {
+    const label = String(cp?.checkpoint_label ?? '').replace(/\s+Review\s*$/i, '').trim();
+    if (!label) return [cp?.day_number != null ? `DAY ${cp.day_number}` : 'CHECKPOINT'];
+    const m = /^(.*?)[\s-]*(\d+)$/.exec(label);
+    if (m && m[1]) return [m[1].toUpperCase(), m[2]];
+    return [label.toUpperCase()];
+  });
+  const seen = {};
+  base.forEach((lines) => { const k = lines.join('|'); seen[k] = (seen[k] || 0) + 1; });
+  return base.map((lines, i) => {
+    const dup = seen[lines.join('|')] > 1;
+    const day = cps[i]?.day_number;
+    return dup && day != null && lines.length === 1 ? [lines[0], `D${day}`] : lines;
+  });
+}
+
 module.exports = {
+  checkpointHeaderLines,
   filterCheckpointsByCycle,
   buildCriteriaMap,
   calcCriteriaWeightedScores,
