@@ -14,7 +14,7 @@ const router     = express.Router();
 const authenticate    = require('../middleware/authenticate');
 const authorize       = require('../middleware/authorize');
 const { enforceProbationClause } = require('../middleware/validateProbationBoundary');
-const validateSalary  = require('../middleware/validateSalary');
+const validateSalaryPolicy = require('../middleware/validateSalaryPolicy');
 
 const {
   getMyContract,
@@ -32,8 +32,9 @@ router.get('/mine', authorize('NEW_EMPLOYEE'), getMyContract);
 router.get('/profile/:profileId', authorize('HR_ADMIN'), getContractByProfile);
 
 // HR: create a new contract — enforceProbationClause applies the no-probation-clause rule
-// validateSalary: rejects non-finite, negative, or below-minimum basic_salary_mur (A03)
-router.post('/', authorize('HR_ADMIN'), enforceProbationClause, validateSalary('basic_salary_mur'), createContract);
+// validateSalaryPolicy: malformed/negative/below-configured-minimum basic_salary_mur (A03) and, once
+// enabled, company salary bands for the employee's job title.
+router.post('/', authorize('HR_ADMIN'), enforceProbationClause, validateSalaryPolicy('contract', { fieldName: 'basic_salary_mur' }), createContract);
 
 // Employee: digitally sign their contract
 router.patch('/:contractId/sign', authorize('NEW_EMPLOYEE'), signContract);

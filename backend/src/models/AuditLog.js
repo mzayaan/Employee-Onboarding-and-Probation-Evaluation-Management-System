@@ -94,7 +94,12 @@ const AuditLog = sequelize.define('AuditLog', {
       'PROFILE_IMAGE_UPDATED',
       'UPDATE_PROFILE_IMAGE',
       // Employee self-update
-      'EMPLOYEE_SELF_UPDATE'
+      'EMPLOYEE_SELF_UPDATE',
+      // Salary bands (company reference bands; enforcement off by default)
+      'SALARY_BAND_CREATED',
+      'SALARY_BAND_APPROVED',
+      'SALARY_BAND_RETIRED',
+      'SALARY_POLICY_UPDATED'
     ),
     allowNull: false,
   },

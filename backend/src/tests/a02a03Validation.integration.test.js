@@ -162,6 +162,10 @@ jest.mock('../models', () => {
       findOne: jest.fn().mockResolvedValue(null),
       create:  jest.fn().mockResolvedValue({ contract_id: 1 }),
     },
+    // Salary band tables (company-band enforcement is off when no settings row exists)
+    SalaryPolicySetting: { findOne: jest.fn().mockResolvedValue(null) },
+    SalaryBand:          { findAll: jest.fn().mockResolvedValue([]) },
+    SalaryBandReference: {},
     SystemConfig: {
       findOne: jest.fn().mockResolvedValue({
         min_salary_mur: String(MOCK_MIN_SALARY),

@@ -80,6 +80,7 @@ const NAV_ITEMS = {
     { to: '/admin/criteria',   icon: Settings,         label: 'Criteria Config'},
     { to: '/admin/audit-log',    icon: ShieldCheck,       label: 'Audit Log'         },
     { to: '/admin/system-config',icon: SlidersHorizontal, label: 'Min. Salary Config' },
+    { to: '/admin/salary-bands', icon: SlidersHorizontal, label: 'Salary Bands'       },
     { to: '/notifications',      icon: Bell,              label: 'Notifications'      },
   ],
   // Block 9 — Director role (lecturer requirement: Director final approval)

@@ -17,6 +17,9 @@ import useReportPreview from '@/hooks/useReportPreview'
 import PdfPreviewDialog from '@/components/shared/PdfPreviewDialog'
 import { ArrowLeft, Loader2, Save, AlertCircle, FileDown, Edit2, X, ClipboardList, PlusCircle, BarChart3, FileText, ChevronDown, ChevronUp } from 'lucide-react'
 import { getContractByProfile, createContract } from '@/api/contractApi'
+import SalaryGuidance from '@/components/shared/SalaryGuidance'
+import { describeSalaryWarnings } from '@/utils/salaryWarnings'
+import { salaryToInput, salaryPayload } from '@/lib/salaryEdit'
 import { getLeaveBalanceByProfile } from '@/api/leaveBalanceApi'
 import {
   CalendarHeatmap,
@@ -367,7 +370,7 @@ function ProbationCheckpointsSection({ profileId }) {
 }
 
 // ── Contract section sub-component (FR-04 extended) ──────────
-function ContractSection({ profileId, probationPeriods }) {
+function ContractSection({ profileId, probationPeriods, jobTitle }) {
   // R4: new selections are 3/6/12; an existing (possibly historical 1-/2-month)
   // period keeps its established duration.
   const probChoice = contractProbationChoice(probationPeriods)
@@ -377,6 +380,7 @@ function ContractSection({ profileId, probationPeriods }) {
   const [submitting,  setSubmitting]  = useState(false)
   const [formErr,     setFormErr]     = useState('')
   const [formSuccess, setFormSuccess] = useState(false)
+  const [formWarnings, setFormWarnings] = useState([])
   const [form, setForm] = useState({
     contract_type:             'PROBATIONARY',
     basic_salary_mur:          '',
@@ -406,7 +410,7 @@ function ContractSection({ profileId, probationPeriods }) {
     setFormErr('')
     setSubmitting(true)
     try {
-      await createContract({
+      const created = await createContract({
         profile_id:                profileId,
         contract_type:             form.contract_type,
         basic_salary_mur:          Number(form.basic_salary_mur),
@@ -425,6 +429,7 @@ function ContractSection({ profileId, probationPeriods }) {
         notice_period_days:        Number(form.notice_period_days),
         contract_reference:        form.contract_reference || undefined,
       })
+      setFormWarnings(describeSalaryWarnings(created?.salary_warnings))
       const updated = await getContractByProfile(profileId)
       setContract(updated)
       setShowForm(false)
@@ -461,6 +466,7 @@ function ContractSection({ profileId, probationPeriods }) {
       {formSuccess && (
         <div className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700 ring-1 ring-green-200">
           Contract issued successfully.
+          {formWarnings.map((w) => <span key={w} className="mt-1 block text-amber-700">{w}</span>)}
         </div>
       )}
 
@@ -549,13 +555,14 @@ function ContractSection({ profileId, probationPeriods }) {
                 id="contract-salary"
                 type="number"
                 min="0"
-                step="1"
+                step="0.01"
                 value={form.basic_salary_mur}
                 onChange={setField('basic_salary_mur')}
                 required
                 placeholder="e.g. 25000"
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
+              <SalaryGuidance jobTitle={jobTitle} />
             </div>
             <div>
               <label htmlFor="contract-start-date" className="mb-1 block text-xs font-medium text-slate-600">Contract Start Date</label>
@@ -793,6 +800,7 @@ export default function EmployeeDetailPage() {
   const [saving,       setSaving]       = useState(false)
   const [saveError,    setSaveError]    = useState('')
   const [saveSuccess,  setSaveSuccess]  = useState(false)
+  const [saveWarnings, setSaveWarnings] = useState([])
   const { busyId: previewBusyId, error: previewError, preview: reportPreview, openPreview, closePreview } = useReportPreview()
   const [reportError,  setReportError]  = useState('')
 
@@ -801,7 +809,7 @@ export default function EmployeeDetailPage() {
     job_title: '', department_id: '', manager_id: '', phone: '',
     start_date: '', probation_end_date: '', onboarding_status: '',
     employment_type: '', work_schedule_type: '', weekly_working_hours: '',
-    work_location: '', salary_scale_tier: '', next_line_of_promotion: '',
+    work_location: '', salary_scale_tier: '', next_line_of_promotion: '', salary_monthly: '',
     // Personal & Identity
     nic_number: '', tax_account_number: '', date_of_birth: '', nationality: '',
     id_document_type: '', passport_number: '', work_permit_details: '', work_authorisation_expiry: '',
@@ -842,6 +850,8 @@ export default function EmployeeDetailPage() {
           weekly_working_hours:   emp.weekly_working_hours   != null ? String(emp.weekly_working_hours) : '',
           work_location:          emp.work_location          ?? '',
           salary_scale_tier:      emp.salary_scale_tier      ?? '',
+          // Initialised from the stored value (HR only: the API withholds it from managers).
+          salary_monthly:         salaryToInput(emp.salary_monthly),
           next_line_of_promotion: emp.next_line_of_promotion ?? '',
           // Personal & Identity
           nic_number:                emp.nic_number                ?? '',
@@ -885,8 +895,11 @@ export default function EmployeeDetailPage() {
     e.preventDefault()
     setSaveError(''); setSaveSuccess(false); setSaving(true)
     try {
+      // salary_monthly is sent only when it changed (number) or was emptied (null); see lib/salaryEdit.js
+      const { salary_monthly: salaryInput, ...rest } = form
       const payload = {
-        ...form,
+        ...rest,
+        ...salaryPayload(salaryInput, employee?.salary_monthly),
         department_id:        form.department_id        ? Number(form.department_id)        : null,
         manager_id:           form.manager_id           ? Number(form.manager_id)           : null,
         weekly_working_hours: form.weekly_working_hours ? Number(form.weekly_working_hours) : null,
@@ -894,7 +907,8 @@ export default function EmployeeDetailPage() {
         date_of_birth:             form.date_of_birth             || null,
         work_authorisation_expiry: form.work_authorisation_expiry || null,
       }
-      await updateEmployeeProfile(id, payload)
+      const saved = await updateEmployeeProfile(id, payload)
+      setSaveWarnings(describeSalaryWarnings(saved?.salary_warnings))
       setSaveSuccess(true)
       setEditing(false)
       // Refresh employee data
@@ -1048,6 +1062,7 @@ export default function EmployeeDetailPage() {
       {saveSuccess && (
         <div className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700 ring-1 ring-green-200">
           Profile updated successfully.
+          {saveWarnings.map((w) => <span key={w} className="mt-1 block text-amber-700">{w}</span>)}
         </div>
       )}
 
@@ -1090,6 +1105,7 @@ export default function EmployeeDetailPage() {
               <InfoField label="Weekly Hours"    value={employee.weekly_working_hours != null ? `${employee.weekly_working_hours} hrs` : null} />
               <InfoField label="Work Location"   value={employee.work_location} />
               <InfoField label="Salary Scale"    value={employee.salary_scale_tier} />
+              {!isManager && <InfoField label="Monthly Salary (MUR)" value={employee.salary_monthly != null ? Number(employee.salary_monthly).toLocaleString() : null} />}
               <InfoField label="Next Promotion"  value={employee.next_line_of_promotion} />
               <InfoField label="Evaluation Status" value={employee.evaluation_status?.replace(/_/g, ' ')} />
               <InfoField label="Account Status"  value={u.is_active ? 'Active' : 'Inactive'} />
@@ -1170,7 +1186,7 @@ export default function EmployeeDetailPage() {
 
           {/* Employment contract — HR Admin only (FR-04 extended) */}
           {!isManager && (
-            <ContractSection profileId={employee.profile_id} probationPeriods={employee.probationPeriods} />
+            <ContractSection profileId={employee.profile_id} probationPeriods={employee.probationPeriods} jobTitle={employee.job_title} />
           )}
 
           {/* Leave balance — HR Admin + Line Manager (FR-04 extended | WRA 2019 s.45–47) */}
@@ -1269,6 +1285,17 @@ export default function EmployeeDetailPage() {
                 placeholder="e.g. Head Office, Port Louis"
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
             </div>
+            {!isManager && (
+              <div>
+                <label htmlFor="edit-salary-monthly" className="mb-1 block text-xs font-medium text-slate-600">Monthly Salary (MUR)</label>
+                <input id="edit-salary-monthly" type="number" min="0" step="0.01" value={form.salary_monthly} onChange={set('salary_monthly')}
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+                <p className="mt-1 text-xs text-slate-400">
+                  Change it together with the job title when the new role needs a different salary. Emptying the field removes the recorded salary.
+                </p>
+                <SalaryGuidance jobTitle={form.job_title} />
+              </div>
+            )}
             <div>
               <label htmlFor="edit-salary-tier" className="mb-1 block text-xs font-medium text-slate-600">Salary Scale Tier</label>
               <input id="edit-salary-tier" type="text" value={form.salary_scale_tier} onChange={set('salary_scale_tier')}

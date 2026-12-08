@@ -111,6 +111,7 @@ import ContractSigningPage  from '@/pages/employee/ContractSigningPage'
 import HRDCTrainingPage     from '@/pages/hr/hrdc/HRDCTrainingPage'
 // System Config — SYSTEM_ADMIN minimum salary management (Spec s.1.3)
 import SystemConfigPage     from '@/pages/admin/SystemConfigPage'
+import SalaryBandsPage      from '@/pages/admin/SalaryBandsPage'
 // My Training — NEW_EMPLOYEE own training records (Spec s.4.3)
 import MyTrainingPage       from '@/pages/employee/training/MyTrainingPage'
 // My Profile — NEW_EMPLOYEE self-service profile completion (Spec s.2.3.1, s.4.4)
@@ -236,6 +237,8 @@ export default function App() {
             <Route path="/admin/users"          element={<UserManagementPage />} />
             {/* Spec s.1.3 — minimum salary configuration */}
             <Route path="/admin/system-config"  element={<SystemConfigPage />} />
+            {/* Company salary bands and band policy (enforcement off by default) */}
+            <Route path="/admin/salary-bands"   element={<SalaryBandsPage />} />
           </Route>
 
           {/* ── Notifications — all authenticated roles (FR-09) ───────── */}

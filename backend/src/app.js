@@ -154,6 +154,7 @@ const contractRoutes        = require('./routes/contractRoutes');
 const taxDeclarationRoutes  = require('./routes/taxDeclarationRoutes');
 const hrdcTrainingRoutes    = require('./routes/hrdcTrainingRoutes');
 const systemConfigRoutes    = require('./routes/systemConfigRoutes');
+const salaryBandRoutes      = require('./routes/salaryBandRoutes');
 
 app.use('/api/auth',              authRoutes);
 app.use('/api/departments',       departmentRoutes);
@@ -175,6 +176,7 @@ app.use('/api/contracts',         contractRoutes);
 app.use('/api/tax-declarations',  taxDeclarationRoutes);
 app.use('/api/hrdc-training',     hrdcTrainingRoutes);
 app.use('/api/system-config',     systemConfigRoutes);
+app.use('/api/salary-bands',      salaryBandRoutes);
 
 // =============================================================================
 // 404 HANDLER

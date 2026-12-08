@@ -40,6 +40,9 @@ const Contract            = require('./Contract');
 const HRDCTrainingLog     = require('./HRDCTrainingLog');
 const TaxDeclaration      = require('./TaxDeclaration');
 const SystemConfig        = require('./SystemConfig');
+const SalaryBand          = require('./SalaryBand');
+const SalaryBandReference = require('./SalaryBandReference');
+const SalaryPolicySetting = require('./SalaryPolicySetting');
 const DevelopmentReview   = require('./DevelopmentReview');
 
 // =============================================================================
@@ -626,6 +629,10 @@ SystemConfig.belongsTo(User, {
   as: 'updatedByUser',
 });
 
+// ── SalaryBand ↔ SalaryBandReference ─────────────────────────────────────
+SalaryBand.hasMany(SalaryBandReference, { foreignKey: 'band_id', as: 'references', onDelete: 'CASCADE' });
+SalaryBandReference.belongsTo(SalaryBand, { foreignKey: 'band_id', as: 'band' });
+
 // =============================================================================
 // EXPORTS
 // =============================================================================
@@ -658,5 +665,8 @@ module.exports = {
   HRDCTrainingLog,
   TaxDeclaration,
   SystemConfig,
+  SalaryBand,
+  SalaryBandReference,
+  SalaryPolicySetting,
   DevelopmentReview,
 };

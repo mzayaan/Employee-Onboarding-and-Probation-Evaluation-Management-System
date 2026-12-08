@@ -10,7 +10,8 @@
 
 const { sequelize, Contract, EmployeeProfile, User, ProbationPeriod, EvaluationCheckpoint } = require('../models');
 const { createAuditLog } = require('../utils/auditLogger');
-const { Op }             = require('sequelize');
+const { Op, Transaction } = require('sequelize');
+const { normaliseTitle } = require('../services/salaryBandService');
 const { LEGACY_PROBATION_MONTHS, SELECTABLE_PROBATION_MONTHS } = require('../utils/probationOptions');
 
 // Durations (months) the system can interpret: includes the historical 1- and
@@ -410,6 +411,19 @@ const createContract = async (req, res) => {
     // Contract creation + profile/period/checkpoint updates all share one
     // transaction so a mid-write failure cannot leave the DB in a partial state.
     const contract = await sequelize.transaction(async (t) => {
+      // Salary-policy guard: validateSalaryPolicy checked basic_salary_mur against the employee's job
+      // title as read before this transaction. Lock the profile row and refuse (409) if the title has
+      // changed since, so the validation and the insert refer to the same record.
+      if (req.salaryBasis) {
+        const locked = await EmployeeProfile.findByPk(profile_id, {
+          attributes: ['profile_id', 'job_title'], transaction: t, lock: Transaction.LOCK.UPDATE,
+        });
+        if (!locked || normaliseTitle(locked.job_title) !== normaliseTitle(req.salaryBasis.job_title)) {
+          const conflict = new Error('Employee record changed while the contract salary was being validated.');
+          conflict.salaryRecordChanged = true;
+          throw conflict;
+        }
+      }
       const created = await Contract.create({
         profile_id,
         contract_reference:        contract_reference || null,
@@ -480,6 +494,13 @@ const createContract = async (req, res) => {
 
     return res.status(201).json({ success: true, message: 'Contract created.', data: contract });
   } catch (err) {
+    if (err && err.salaryRecordChanged) {
+      return res.status(409).json({
+        success: false,
+        code: 'SALARY_RECORD_CHANGED',
+        message: 'The employee record changed while the contract salary was being validated. Reload the profile and try again.',
+      });
+    }
     console.error('[contractController.createContract]', err);
     return res.status(500).json({ success: false, message: 'Failed to create contract.' });
   }

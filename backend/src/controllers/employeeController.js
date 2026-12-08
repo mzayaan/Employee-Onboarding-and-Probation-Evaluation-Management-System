@@ -10,7 +10,8 @@ const bcrypt    = require('bcrypt');
 const { Readable } = require('stream');
 const cloudinaryPkg = require('cloudinary').v2;
 const { sequelize, User, EmployeeProfile, Department, ProbationPeriod, EvaluationCheckpoint, LeaveBalance, OnboardingDocument, TaskAssignment, DocumentType } = require('../models');
-const { Op } = require('sequelize');
+const { Op, Transaction } = require('sequelize');
+const salaryService = require('../services/salaryBandService');
 const { createAuditLog }                                    = require('../utils/auditLogger');
 const { validatePasswordStrength }                          = require('../utils/passwordValidator');
 const { sendWelcomeEmail, sendManagerAssignmentEmail }      = require('../utils/mailer');
@@ -829,6 +830,15 @@ function validateUnscheduledEnd({ curStart, curEnd, newStart, newEnd }) {
 // FR-04, FR-21
 // =============================================================================
 const updateEmployeeProfile = async (req, res) => {
+  // validateSalaryPolicy sets req.salaryBasis (the stored title/salary it validated against) whenever
+  // a salary or title edit was evaluated. In that case the write runs in a transaction that locks the
+  // profile row and refuses (409) if the row no longer matches what was validated. Edits that were
+  // not evaluated (for example a phone change) take the original, non-transactional path.
+  let tx = null;
+  let txClosed = false;
+  const closeTx = async (how) => {
+    if (tx && !txClosed) { txClosed = true; await tx[how](); }
+  };
   try {
     const { id } = req.params;
     const {
@@ -848,9 +858,29 @@ const updateEmployeeProfile = async (req, res) => {
       // Accepting it here would allow HR to bypass the approval chain (G03-FIX).
     } = req.body;
 
-    const profile = await EmployeeProfile.findByPk(id);
+    if (req.salaryBasis) tx = await sequelize.transaction();
+    const profile = tx
+      ? await EmployeeProfile.findByPk(id, { transaction: tx, lock: Transaction.LOCK.UPDATE })
+      : await EmployeeProfile.findByPk(id);
     if (!profile) {
+      await closeTx('rollback');
       return res.status(404).json({ success: false, message: 'Employee profile not found.' });
+    }
+
+    if (tx) {
+      const basis = req.salaryBasis;
+      const sameTitle = salaryService.normaliseTitle(profile.job_title) === salaryService.normaliseTitle(basis.job_title);
+      const a = profile.salary_monthly, b = basis.salary_monthly;
+      const aNull = a === null || a === undefined, bNull = b === null || b === undefined;
+      const sameSalary = aNull || bNull ? aNull === bNull : salaryService.sameAmount(a, b);
+      if (!sameTitle || !sameSalary) {
+        await closeTx('rollback');
+        return res.status(409).json({
+          success: false,
+          code: 'SALARY_RECORD_CHANGED',
+          message: 'The employee record changed while your update was being validated. Reload the profile and try again.',
+        });
+      }
     }
 
     // Validate dates if both are supplied
@@ -858,6 +888,7 @@ const updateEmployeeProfile = async (req, res) => {
       const s = new Date(start_date);
       const e = new Date(probation_end_date);
       if (e <= s) {
+        await closeTx('rollback');
         return res.status(400).json({
           success: false,
           message: 'Probation end date must be after the start date.',
@@ -868,19 +899,21 @@ const updateEmployeeProfile = async (req, res) => {
     // R4: an explicit date edit must not bypass the 3/6/12-month rule.
     const dateIssue = await checkProbationDateChange(id, profile, { start_date, probation_end_date });
     if (dateIssue) {
+      await closeTx('rollback');
       return res.status(dateIssue.status).json({ success: false, message: dateIssue.message });
     }
 
     // Validate gender if supplied (must match EmployeeProfile ENUM)
     const VALID_GENDERS = ['Male', 'Female'];
     if (gender !== undefined && !VALID_GENDERS.includes(gender)) {
+      await closeTx('rollback');
       return res.status(400).json({ success: false, message: 'gender must be Male or Female.' });
     }
 
     // Use explicit undefined checks so that intentional null values (e.g.
     // unsetting a manager) are preserved instead of falling back to the
     // existing value. The ?? operator would swallow null and prevent clearing.
-    await profile.update({
+    const profilePatch = {
       job_title:          job_title         !== undefined ? job_title?.trim()       : profile.job_title,
       department_id:      department_id     !== undefined ? department_id            : profile.department_id,
       manager_id:         manager_id        !== undefined ? manager_id               : profile.manager_id,
@@ -893,7 +926,8 @@ const updateEmployeeProfile = async (req, res) => {
       nationality:        nationality       !== undefined ? nationality?.trim()      : profile.nationality,
       salary_monthly:     salary_monthly    !== undefined ? salary_monthly           : profile.salary_monthly,
       updated_at:         new Date(),
-    });
+    };
+    await (tx ? profile.update(profilePatch, { transaction: tx }) : profile.update(profilePatch));
 
     // If salary_monthly changed, re-evaluate vacation leave eligibility for the
     // current year's LeaveBalance (WRA 2019 s.47 threshold: MUR 50,000/month).
@@ -901,15 +935,17 @@ const updateEmployeeProfile = async (req, res) => {
       const currentYear = new Date().getFullYear();
       const leaveBalance = await LeaveBalance.findOne({
         where: { profile_id: id, year: currentYear },
+        ...(tx ? { transaction: tx } : {}),
       });
       if (leaveBalance) {
         const VACATION_THRESHOLD = 50000;
         const newSalary = Number.parseFloat(salary_monthly);
         const nowEligible = !Number.isNaN(newSalary) && newSalary <= VACATION_THRESHOLD;
-        await leaveBalance.update({
+        const leaveValues = {
           vacation_leave_eligible: nowEligible,
           vacation_leave_entitled: nowEligible ? 6.0 : 0.0,
-        });
+        };
+        await (tx ? leaveBalance.update(leaveValues, { transaction: tx }) : leaveBalance.update(leaveValues));
       }
     }
 
@@ -917,11 +953,14 @@ const updateEmployeeProfile = async (req, res) => {
     // The HR dashboard reads days-left from ProbationPeriod, so both tables must
     // reflect the same value whenever a probation end date change is saved.
     if (probation_end_date !== undefined) {
-      const probationRecord = await ProbationPeriod.findOne({ where: { profile_id: id } });
+      const probationRecord = await ProbationPeriod.findOne({ where: { profile_id: id }, ...(tx ? { transaction: tx } : {}) });
       if (probationRecord) {
-        await probationRecord.update({ end_date: probation_end_date });
+        const endValues = { end_date: probation_end_date };
+        await (tx ? probationRecord.update(endValues, { transaction: tx }) : probationRecord.update(endValues));
       }
     }
+
+    await closeTx('commit');
 
     await createAuditLog({
       userId:      req.user.user_id,
@@ -933,6 +972,7 @@ const updateEmployeeProfile = async (req, res) => {
     return res.status(200).json({ success: true, message: 'Profile updated.', data: profile });
   } catch (error) {
     console.error('[employeeController.updateEmployeeProfile]', error.message);
+    try { await closeTx('rollback'); } catch (_) { /* nothing further to undo */ }
     return res.status(500).json({ success: false, message: 'Failed to update profile.' });
   }
 };

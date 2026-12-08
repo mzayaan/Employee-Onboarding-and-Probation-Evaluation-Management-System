@@ -240,9 +240,14 @@ jest.mock('../models', () => {
       findAll: jest.fn().mockResolvedValue([]),
     },
 
-    // Required by validateSalary middleware on contract and employee routes.
+    // Salary band tables read by validateSalaryPolicy (company-band enforcement is off when
+    // no settings row exists).
+    SalaryPolicySetting: { findOne: jest.fn().mockResolvedValue(null) },
+    SalaryBand:          { findAll: jest.fn().mockResolvedValue([]) },
+    SalaryBandReference: {},
+    // Required by validateSalaryPolicy on contract and employee routes.
     // Without this entry, SystemConfig.findOne throws TypeError and the
-    // middleware now correctly returns 500 instead of silently bypassing validation.
+    // middleware correctly returns 500 instead of silently bypassing validation.
     SystemConfig: {
       findOne: jest.fn().mockResolvedValue({
         min_salary_mur: '17745',

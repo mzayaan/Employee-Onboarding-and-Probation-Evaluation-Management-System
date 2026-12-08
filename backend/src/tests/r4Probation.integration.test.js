@@ -127,6 +127,10 @@ jest.mock('../models', () => {
       findOne: jest.fn().mockResolvedValue(null),
       create:  jest.fn().mockResolvedValue({ contract_id: 1 }),
     },
+    // Salary band tables (company-band enforcement is off when no settings row exists)
+    SalaryPolicySetting: { findOne: jest.fn().mockResolvedValue(null) },
+    SalaryBand:          { findAll: jest.fn().mockResolvedValue([]) },
+    SalaryBandReference: {},
     SystemConfig: {
       findOne: jest.fn().mockResolvedValue({
         min_salary_mur: String(MOCK_MIN_SALARY),
@@ -270,14 +274,17 @@ describe('R4 — new employee probation selection', () => {
 
   test('TC-R4-E-008: profile update with an existing (legacy) end date is not re-validated against 3/6/12', async () => {
     const update = jest.fn().mockResolvedValue(undefined);
-    mockedModels.EmployeeProfile.findByPk.mockResolvedValueOnce({
+    const legacy = {
       profile_id: 1, job_title: 'Dev', start_date: '2026-01-01', probation_end_date: '2026-02-01', update,
-    });
+    };
+    // A job_title in the body makes validateSalaryPolicy load the stored profile once before the
+    // controller does, so the same profile is queued for both reads.
+    mockedModels.EmployeeProfile.findByPk.mockResolvedValueOnce(legacy).mockResolvedValueOnce(legacy);
     const res = await request.put('/api/employees/1/profile').send({
       job_title: 'Developer', start_date: '2026-01-01', probation_end_date: '2026-02-01',
     });
     expect(res.status).not.toBe(400);
-    expect(update).toHaveBeenCalledWith(expect.objectContaining({ probation_end_date: '2026-02-01' }));
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ probation_end_date: '2026-02-01' }), expect.anything());
   });
 });
 
@@ -344,9 +351,12 @@ describe('R4 — editing an existing probation end date cannot bypass the rule',
 
   test('TC-R4-E-011: unchanged historical dates (non-3/6/12) are preserved when other fields change', async () => {
     const profile = makeProfile({ start_date: '2025-01-10', probation_end_date: '2025-04-20' });
+    // A job_title in the body makes validateSalaryPolicy load the stored profile once before the
+    // controller does, so the same profile is queued for both reads.
+    mockedModels.EmployeeProfile.findByPk.mockResolvedValueOnce(profile);
     const res = await put({ job_title: 'Senior Dev', start_date: '2025-01-10T00:00:00.000Z', probation_end_date: '2025-04-20' });
     expect(res.status).toBe(200);
-    expect(profile.update).toHaveBeenCalledWith(expect.objectContaining({ probation_end_date: '2025-04-20' }));
+    expect(profile.update).toHaveBeenCalledWith(expect.objectContaining({ probation_end_date: '2025-04-20' }), expect.anything());
   });
 
   test('TC-R4-E-012: a legacy 1-month record may keep its legacy duration when the start date moves', async () => {
@@ -402,9 +412,12 @@ describe('R4 — editing an existing probation end date cannot bypass the rule',
 
     test('TC-R4-E-015: the extended end date is NOT forced into 3/6/12 — unchanged value saves normally', async () => {
       const profile = extended();
+      // A job_title in the body makes validateSalaryPolicy load the stored profile once before the
+      // controller does, so the same profile is queued for both reads.
+      mockedModels.EmployeeProfile.findByPk.mockResolvedValueOnce(profile);
       const res = await put({ job_title: 'Dev II', start_date: '2026-06-01', probation_end_date: '2026-11-30' });
       expect(res.status).toBe(200);
-      expect(profile.update).toHaveBeenCalledWith(expect.objectContaining({ probation_end_date: '2026-11-30' }));
+      expect(profile.update).toHaveBeenCalledWith(expect.objectContaining({ probation_end_date: '2026-11-30' }), expect.anything());
     });
   });
 

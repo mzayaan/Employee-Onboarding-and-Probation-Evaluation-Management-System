@@ -12,7 +12,7 @@ const authenticate = require('../middleware/authenticate');
 const authorize    = require('../middleware/authorize');
 const validateNIC      = require('../middleware/validateNIC');
 const { validateProbationDuration } = require('../middleware/validateProbationBoundary');
-const validateSalary   = require('../middleware/validateSalary');
+const validateSalaryPolicy = require('../middleware/validateSalaryPolicy');
 const uploadImage      = require('../middleware/uploadImage');
 const {
   createEmployee,
@@ -41,11 +41,12 @@ router.get('/managers', authorize('HR_ADMIN'), listManagers);
 //          multipart/form-data requests before validators read it.
 // validateNIC: checks Mauritian NIC format (FR-04 / NFR-02)
 // validateProbationDuration: new probation must be 3, 6 or 12 calendar months (FR-11)
-// validateSalary: rejects non-finite, negative, or below-minimum salary_monthly (A03)
+// validateSalaryPolicy: malformed/negative/below-configured-minimum salary (A03) and, once enabled,
+// company salary bands. Validates the resulting record.
 // referenceDateField: 'start_date' — apply whichever minimum is effective on or before
 // the employee's start date, so a future minimum that takes effect before employment
 // begins is correctly enforced at creation time (A03 effective-date policy).
-router.post('/', authorize('HR_ADMIN'), uploadImage.single('profile_image'), validateNIC, validateProbationDuration, validateSalary('salary_monthly', { referenceDateField: 'start_date' }), createEmployee);
+router.post('/', authorize('HR_ADMIN'), uploadImage.single('profile_image'), validateNIC, validateProbationDuration, validateSalaryPolicy('create', { fieldName: 'salary_monthly', referenceDateField: 'start_date' }), createEmployee);
 
 // GET  /api/employees           — HR, Manager, and Director (Director needs the employee list for approval context)
 router.get('/', authorize('HR_ADMIN', 'LINE_MANAGER', 'DIRECTOR'), listEmployees);
@@ -71,8 +72,9 @@ router.patch(
 router.get('/:id', authorize('HR_ADMIN', 'LINE_MANAGER', 'NEW_EMPLOYEE', 'DIRECTOR'), getEmployee);
 
 // PUT  /api/employees/:id/profile — HR only
-// validateSalary: rejects non-finite, negative, or below-minimum salary_monthly if supplied (A03)
-router.put('/:id/profile', authorize('HR_ADMIN'), validateSalary(), updateEmployeeProfile);
+// validateSalaryPolicy('update'): validates the resulting record, including job-title-only changes;
+// unrelated edits to unchanged legacy records are not evaluated.
+router.put('/:id/profile', authorize('HR_ADMIN'), validateSalaryPolicy('update'), updateEmployeeProfile);
 
 // GET /api/employees/:profileId/leave-balance — HR_ADMIN, LINE_MANAGER, DIRECTOR
 // Declared after /:id — Express matches the more specific path first because

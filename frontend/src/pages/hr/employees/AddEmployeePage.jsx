@@ -26,6 +26,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate }                   from 'react-router-dom'
 import AppShell                          from '@/components/shared/AppShell'
 import { createEmployee, getDepartments, getManagers } from '@/api/employeeApi'
+import { getCurrentConfig } from '@/api/systemConfigApi'
+import SalaryGuidance from '@/components/shared/SalaryGuidance'
+import { describeSalaryWarnings } from '@/utils/salaryWarnings'
 import { PROBATION_DURATION_OPTIONS, CHECKPOINT_MATRIX, DEFAULT_PROBATION_MONTHS } from '@/lib/probationOptions'
 import { ArrowLeft, Loader2, CheckCircle2, X, Info, Mail, Upload } from 'lucide-react'
 
@@ -257,6 +260,12 @@ export default function AddEmployeePage() {
   const [serverError,        setServerError]        = useState('')
   const [profileImage,       setProfileImage]       = useState(null)       // File object
   const [profileImagePreview, setProfileImagePreview] = useState('')       // data URL
+  const [minSalary,          setMinSalary]          = useState(null)       // configured minimum (SystemConfig); the server stays the authority
+  const [salaryWarnings,     setSalaryWarnings]     = useState([])
+
+  useEffect(() => {
+    getCurrentConfig().then((c) => setMinSalary(Number(c.min_salary_mur))).catch(() => setMinSalary(null))
+  }, [])
 
   useEffect(() => {
     Promise.all([getDepartments(), getManagers()])
@@ -350,8 +359,10 @@ export default function AddEmployeePage() {
     // Spec s.2.3.1 conditional validation
     if (form.salary_monthly) {
       const sal = Number(form.salary_monthly)
-      if (isNaN(sal) || sal < 17745) {
-        e.salary_monthly = 'Monthly salary must be at least MUR 17,745 (National Minimum Wage, Workers\' Rights Act 2019).'
+      if (isNaN(sal) || sal < 0) {
+        e.salary_monthly = 'Enter a valid monthly salary.'
+      } else if (minSalary && sal < minSalary) {
+        e.salary_monthly = `Monthly salary must be at least MUR ${minSalary.toLocaleString('en-MU')} (the configured minimum salary).`
       }
     }
     // WRA 2019 s.21(1): weekly hours required for all employees
@@ -444,9 +455,11 @@ export default function AddEmployeePage() {
           if (v !== undefined && v !== null) fd.append(k, v)
         })
         fd.append('profile_image', profileImage)
-        await createEmployee(fd)
+        const res = await createEmployee(fd)
+        setSalaryWarnings(describeSalaryWarnings(res?.salary_warnings))
       } else {
-        await createEmployee(payload)
+        const res = await createEmployee(payload)
+        setSalaryWarnings(describeSalaryWarnings(res?.salary_warnings))
       }
       setSuccess(true)
     } catch (err) {
@@ -470,6 +483,9 @@ export default function AddEmployeePage() {
             <span className="mt-1 block text-xs text-amber-600">
               A secure auto-generated password has been sent to {form.email}.
             </span>
+            {salaryWarnings.map((w) => (
+              <span key={w} className="mt-1 block text-xs text-amber-700">{w}</span>
+            ))}
           </p>
           <div className="mt-6 flex gap-3">
             <button
@@ -813,15 +829,16 @@ export default function AddEmployeePage() {
             <FIELD
               label="Monthly Salary (MUR)"
               error={errors.salary_monthly}
-              hint="Minimum MUR 17,745 (Workers' Rights Act 2019 — National Minimum Wage). Used to determine leave entitlements."
+              hint={`${minSalary ? `Must be at least MUR ${minSalary.toLocaleString('en-MU')} (configured minimum salary). ` : ''}Used to determine leave entitlements.`}
             >
               <input
-                type="number" min="17745" step="500"
+                type="number" min={minSalary || 0} step="0.01"
                 value={form.salary_monthly}
                 onChange={set('salary_monthly')}
-                placeholder="e.g. 25000 (min MUR 17,745)"
+                placeholder="e.g. 25000"
                 className={INPUT_CLS}
               />
+              <SalaryGuidance jobTitle={form.job_title} date={form.start_date} />
             </FIELD>
 
             {/* Spec s.2.3.1 — work location */}
