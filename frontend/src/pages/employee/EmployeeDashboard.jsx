@@ -16,6 +16,8 @@ import { getMyProgress } from '@/api/dashboardApi'
 import { getMyDocuments } from '@/api/documentApi'
 import { getMyTasks } from '@/api/taskApi'
 import { getMyProbation } from '@/api/evaluationApi'
+import { getMyEmployeeProfile } from '@/api/employeeApi'
+import WorkSchedule from '@/components/shared/WorkSchedule'
 
 // Circular progress ring (SVG)
 function ProgressRing({ value }) {
@@ -74,6 +76,19 @@ export default function EmployeeDashboard() {
   const [docsError,     setDocsError]     = useState(false)
   const [tasksError,    setTasksError]    = useState(false)
   const [probError,     setProbError]     = useState(false)
+  // Working hours come from the employee's own profile; the schedule itself comes from the shared catalogue.
+  const [hoursState, setHoursState] = useState({ status: 'loading', hours: null })
+
+  useEffect(() => {
+    let cancelled = false
+    getMyEmployeeProfile()
+      .then((data) => {
+        const p = data.employeeProfile || data.data?.employeeProfile || {}
+        if (!cancelled) setHoursState({ status: 'ready', hours: p.weekly_working_hours ?? null })
+      })
+      .catch(() => { if (!cancelled) setHoursState({ status: 'error', hours: null }) })
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     // Promise.allSettled ensures one failed section does not blank the entire dashboard.
@@ -115,6 +130,19 @@ export default function EmployeeDashboard() {
             ? <div className="h-20 w-20 rounded-full bg-slate-100 animate-pulse" />
             : <ProgressRing value={pct} />}
         </div>
+      </div>
+
+      {/* Working schedule: when I start and finish */}
+      <div className="mb-6" data-testid="dashboard-work-schedule">
+        {hoursState.status === 'error'
+          ? (
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-amber-700">
+              Working schedule unavailable: your profile could not be loaded.
+            </div>
+          )
+          : hoursState.status === 'loading'
+            ? <div className="h-16 animate-pulse rounded-lg bg-slate-100" />
+            : <WorkSchedule hours={hoursState.hours} variant="compact" title="Your working schedule" />}
       </div>
 
       {/* 4 Stat cards */}

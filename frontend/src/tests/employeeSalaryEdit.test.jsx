@@ -36,6 +36,10 @@ vi.mock('@/api/contractApi', () => ({ getContractByProfile: vi.fn().mockResolved
 vi.mock('@/api/evaluationApi', () => ({ getProbationByProfile: vi.fn().mockResolvedValue([]) }))
 vi.mock('@/api/attendanceApi', () => ({ addAttendanceRecord: vi.fn(), getAttendanceByPeriod: vi.fn().mockResolvedValue([]) }))
 vi.mock('@/api/leaveBalanceApi', () => ({ getLeaveBalanceByProfile: vi.fn().mockResolvedValue(null) }))
+vi.mock('@/api/workScheduleApi', async () => {
+  const { default: catalogue } = await import('./fixtures/workScheduleCatalogue.json')
+  return { getWorkSchedules: () => Promise.resolve(catalogue) }
+})
 
 import EmployeeDetailPage from '@/pages/hr/employees/EmployeeDetailPage'
 

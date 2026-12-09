@@ -1,0 +1,211 @@
+{
+  "working_days": [
+    {
+      "code": "MON",
+      "name": "Monday"
+    },
+    {
+      "code": "TUE",
+      "name": "Tuesday"
+    },
+    {
+      "code": "WED",
+      "name": "Wednesday"
+    },
+    {
+      "code": "THU",
+      "name": "Thursday"
+    },
+    {
+      "code": "FRI",
+      "name": "Friday"
+    }
+  ],
+  "schedules": [
+    {
+      "weekly_hours": 10,
+      "working_days": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "start": "09:00",
+      "finish": "11:00",
+      "breaks": [],
+      "attendance_minutes": 120,
+      "unpaid_break_minutes": 0,
+      "work_minutes_per_day": 120,
+      "weekly_work_minutes": 600,
+      "arithmetic": "5 days x (2 h - 0 h unpaid break) = 10 h"
+    },
+    {
+      "weekly_hours": 15,
+      "working_days": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "start": "09:00",
+      "finish": "12:00",
+      "breaks": [],
+      "attendance_minutes": 180,
+      "unpaid_break_minutes": 0,
+      "work_minutes_per_day": 180,
+      "weekly_work_minutes": 900,
+      "arithmetic": "5 days x (3 h - 0 h unpaid break) = 15 h"
+    },
+    {
+      "weekly_hours": 20,
+      "working_days": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "start": "09:00",
+      "finish": "13:00",
+      "breaks": [],
+      "attendance_minutes": 240,
+      "unpaid_break_minutes": 0,
+      "work_minutes_per_day": 240,
+      "weekly_work_minutes": 1200,
+      "arithmetic": "5 days x (4 h - 0 h unpaid break) = 20 h"
+    },
+    {
+      "weekly_hours": 25,
+      "working_days": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "start": "09:00",
+      "finish": "15:00",
+      "breaks": [
+        {
+          "start": "12:00",
+          "end": "13:00",
+          "minutes": 60,
+          "paid": false,
+          "label": "meal break"
+        }
+      ],
+      "attendance_minutes": 360,
+      "unpaid_break_minutes": 60,
+      "work_minutes_per_day": 300,
+      "weekly_work_minutes": 1500,
+      "arithmetic": "5 days x (6 h - 1 h unpaid break) = 25 h"
+    },
+    {
+      "weekly_hours": 30,
+      "working_days": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "start": "09:00",
+      "finish": "16:00",
+      "breaks": [
+        {
+          "start": "12:00",
+          "end": "13:00",
+          "minutes": 60,
+          "paid": false,
+          "label": "meal break"
+        }
+      ],
+      "attendance_minutes": 420,
+      "unpaid_break_minutes": 60,
+      "work_minutes_per_day": 360,
+      "weekly_work_minutes": 1800,
+      "arithmetic": "5 days x (7 h - 1 h unpaid break) = 30 h"
+    },
+    {
+      "weekly_hours": 35,
+      "working_days": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "start": "09:00",
+      "finish": "17:00",
+      "breaks": [
+        {
+          "start": "12:00",
+          "end": "13:00",
+          "minutes": 60,
+          "paid": false,
+          "label": "meal break"
+        }
+      ],
+      "attendance_minutes": 480,
+      "unpaid_break_minutes": 60,
+      "work_minutes_per_day": 420,
+      "weekly_work_minutes": 2100,
+      "arithmetic": "5 days x (8 h - 1 h unpaid break) = 35 h"
+    },
+    {
+      "weekly_hours": 40,
+      "working_days": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "start": "08:30",
+      "finish": "17:30",
+      "breaks": [
+        {
+          "start": "12:00",
+          "end": "13:00",
+          "minutes": 60,
+          "paid": false,
+          "label": "meal break"
+        }
+      ],
+      "attendance_minutes": 540,
+      "unpaid_break_minutes": 60,
+      "work_minutes_per_day": 480,
+      "weekly_work_minutes": 2400,
+      "arithmetic": "5 days x (9 h - 1 h unpaid break) = 40 h"
+    },
+    {
+      "weekly_hours": 45,
+      "working_days": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "start": "08:00",
+      "finish": "18:00",
+      "breaks": [
+        {
+          "start": "12:00",
+          "end": "13:00",
+          "minutes": 60,
+          "paid": false,
+          "label": "meal break"
+        }
+      ],
+      "attendance_minutes": 600,
+      "unpaid_break_minutes": 60,
+      "work_minutes_per_day": 540,
+      "weekly_work_minutes": 2700,
+      "arithmetic": "5 days x (10 h - 1 h unpaid break) = 45 h"
+    }
+  ],
+  "policy_note": "Company working-time schedule. It is a company choice for each weekly-hours option, not a statutory requirement."
+}

@@ -28,6 +28,9 @@ import AppShell                          from '@/components/shared/AppShell'
 import { createEmployee, getDepartments, getManagers } from '@/api/employeeApi'
 import { getCurrentConfig } from '@/api/systemConfigApi'
 import SalaryGuidance from '@/components/shared/SalaryGuidance'
+import WorkSchedule from '@/components/shared/WorkSchedule'
+import useWorkSchedules from '@/hooks/useWorkSchedules'
+import { hoursOptions } from '@/lib/workSchedule'
 import { describeSalaryWarnings } from '@/utils/salaryWarnings'
 import { PROBATION_DURATION_OPTIONS, CHECKPOINT_MATRIX, DEFAULT_PROBATION_MONTHS } from '@/lib/probationOptions'
 import { ArrowLeft, Loader2, CheckCircle2, X, Info, Mail, Upload } from 'lucide-react'
@@ -66,18 +69,9 @@ const WORK_SCHEDULE_OPTIONS = [
   { value: 'Part-Time',  label: 'Part-Time'  },
 ]
 
-// Mauritius Workers' Rights Act 2019 s.21(1): normal working week ≤ 45 hours.
-// Dropdown starts at 10 hours (practical minimum) and steps up to 45 hours (legal max).
-const WEEKLY_HOURS_OPTIONS = [
-  { value: '10', label: '10 hours / week' },
-  { value: '15', label: '15 hours / week' },
-  { value: '20', label: '20 hours / week' },
-  { value: '25', label: '25 hours / week' },
-  { value: '30', label: '30 hours / week' },
-  { value: '35', label: '35 hours / week' },
-  { value: '40', label: '40 hours / week' },
-  { value: '45', label: '45 hours / week (Standard Full-Time, WRA 2019)' },
-]
+// Weekly-hours options come from the central company schedule table (GET /api/work-schedules),
+// so the choices and the schedule shown for each cannot drift from the server. Company policy,
+// not a statutory requirement.
 
 // Spec s.2.3.1 — identity document types
 const ID_DOC_OPTIONS = [
@@ -279,6 +273,8 @@ export default function AddEmployeePage() {
   const set = (field) => (e) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }))
 
+  const { status: scheduleStatus, catalogue: scheduleCatalogue } = useWorkSchedules()
+  const weeklyHoursOptions = hoursOptions(scheduleCatalogue)
   const isNewEmployee   = form.role === 'NEW_EMPLOYEE'
   const isPartTime      = form.work_schedule_type === 'Part-Time'
   const isFixedTerm     = form.employment_type === 'Fixed-Term / Contract'
@@ -365,9 +361,9 @@ export default function AddEmployeePage() {
         e.salary_monthly = `Monthly salary must be at least MUR ${minSalary.toLocaleString('en-MU')} (the configured minimum salary).`
       }
     }
-    // WRA 2019 s.21(1): weekly hours required for all employees
+    // Weekly hours are required for all employees and must be one of the company schedule options
     if (!form.weekly_working_hours) {
-      e.weekly_working_hours = 'Weekly working hours are required (Workers\' Rights Act 2019).'
+      e.weekly_working_hours = 'Weekly working hours are required.'
     }
     if (isFixedTerm && !form.contract_end_date) {
       e.contract_end_date = 'Contract end date is required for Fixed-Term / Contract employees.'
@@ -847,23 +843,30 @@ export default function AddEmployeePage() {
                 placeholder="e.g. Head Office - Port Louis, Remote" className={INPUT_CLS} />
             </FIELD>
 
-            {/* Spec s.2.3.1 — weekly hours (required for ALL employees, WRA 2019 s.21) */}
+            {/* Spec s.2.3.1 — weekly hours (required for ALL employees). Each option has one fixed company schedule. */}
             <FIELD
               label="Weekly Working Hours"
               required
               error={errors.weekly_working_hours}
-              hint="Contracted weekly hours per WRA 2019 s.21(1). Normal working week ≤ 45 hours. Full-Time standard is 45 hours."
+              hint="Each option has one fixed company schedule, shown below once you choose. Start and finish times cannot be changed per employee."
             >
               <select
                 value={form.weekly_working_hours}
                 onChange={set('weekly_working_hours')}
                 className={SELECT_CLS}
+                disabled={scheduleStatus === 'error'}
               >
                 <option value="">— Select weekly hours —</option>
-                {WEEKLY_HOURS_OPTIONS.map((o) => (
+                {weeklyHoursOptions.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}
               </select>
+              {scheduleStatus === 'error' && (
+                <p className="mt-1 text-xs text-amber-700">The company schedule table could not be loaded, so weekly hours cannot be chosen right now. Reload the page.</p>
+              )}
+              {form.weekly_working_hours && (
+                <div className="mt-2"><WorkSchedule hours={form.weekly_working_hours} variant="compact" title="Schedule for this option" /></div>
+              )}
             </FIELD>
 
             {/* Spec s.2.6 — contract end date (required when Fixed-Term) */}

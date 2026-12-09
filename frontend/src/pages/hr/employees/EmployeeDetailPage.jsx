@@ -18,6 +18,10 @@ import PdfPreviewDialog from '@/components/shared/PdfPreviewDialog'
 import { ArrowLeft, Loader2, Save, AlertCircle, FileDown, Edit2, X, ClipboardList, PlusCircle, BarChart3, FileText, ChevronDown, ChevronUp } from 'lucide-react'
 import { getContractByProfile, createContract } from '@/api/contractApi'
 import SalaryGuidance from '@/components/shared/SalaryGuidance'
+import WorkSchedule from '@/components/shared/WorkSchedule'
+import useWorkSchedules from '@/hooks/useWorkSchedules'
+import { hoursOptions, hoursToNumber } from '@/lib/workSchedule'
+import { weeklyHoursToInput, weeklyHoursPayload } from '@/lib/weeklyHoursEdit'
 import { describeSalaryWarnings } from '@/utils/salaryWarnings'
 import { salaryToInput, salaryPayload } from '@/lib/salaryEdit'
 import { getLeaveBalanceByProfile } from '@/api/leaveBalanceApi'
@@ -785,6 +789,58 @@ function LeaveBalanceSection({ profileId }) {
   )
 }
 
+// Edit-form draft built from an employee record. Used when the page loads, every time editing starts,
+// when editing is cancelled and after a successful save + refetch, so the draft never outlives the record it was built from.
+const formFromEmployee = (emp) => ({
+      // Employment & Role
+      job_title:              emp.job_title              ?? '',
+      department_id:          emp.department_id          ?? '',
+      manager_id:             emp.manager_id             ?? '',
+      phone:                  emp.phone                  ?? '',
+      start_date:             emp.start_date             ? emp.start_date.slice(0, 10) : '',
+      probation_end_date:     emp.probation_end_date     ? emp.probation_end_date.slice(0, 10) : '',
+      onboarding_status:      emp.onboarding_status      ?? 'IN_PROGRESS',
+      employment_type:        emp.employment_type        ?? '',
+      work_schedule_type:     emp.work_schedule_type     ?? '',
+      // DECIMAL arrives as "40.0": normalise to "40" so it matches the option values
+      weekly_working_hours:   weeklyHoursToInput(emp.weekly_working_hours),
+      work_location:          emp.work_location          ?? '',
+      salary_scale_tier:      emp.salary_scale_tier      ?? '',
+      // Initialised from the stored value (HR only: the API withholds it from managers).
+      salary_monthly:         salaryToInput(emp.salary_monthly),
+      next_line_of_promotion: emp.next_line_of_promotion ?? '',
+      // Personal & Identity
+      nic_number:                emp.nic_number                ?? '',
+      tax_account_number:        emp.tax_account_number        ?? '',
+      date_of_birth:             emp.date_of_birth             ? emp.date_of_birth.slice(0, 10) : '',
+      nationality:               emp.nationality               ?? '',
+      id_document_type:          emp.id_document_type          ?? '',
+      passport_number:           emp.passport_number           ?? '',
+      work_permit_details:       emp.work_permit_details       ?? '',
+      work_authorisation_expiry: emp.work_authorisation_expiry ? emp.work_authorisation_expiry.slice(0, 10) : '',
+      // Address
+      address_line_1: emp.address_line_1 ?? '',
+      address_line_2: emp.address_line_2 ?? '',
+      locality:       emp.locality       ?? '',
+      district:       emp.district       ?? '',
+      country:        emp.country        ?? '',
+      postal_code:    emp.postal_code    ?? '',
+      // Banking
+      bank_name:           emp.bank_name           ?? '',
+      bank_account_number: emp.bank_account_number ?? '',
+      // Emergency Contact
+      emergency_contact_name:         emp.emergency_contact_name         ?? '',
+      emergency_contact_relationship: emp.emergency_contact_relationship ?? '',
+      emergency_contact_phone:        emp.emergency_contact_phone        ?? '',
+      // Education & Previous Employment
+      highest_qualification:     emp.highest_qualification     ?? '',
+      field_of_study:            emp.field_of_study            ?? '',
+      educational_institution:   emp.educational_institution   ?? '',
+      previous_job_title:        emp.previous_job_title        ?? '',
+      previous_company_name:     emp.previous_company_name     ?? '',
+      employment_history_summary: emp.employment_history_summary ?? '',
+})
+
 export default function EmployeeDetailPage() {
   const { id }           = useParams()
   const navigate         = useNavigate()
@@ -797,12 +853,16 @@ export default function EmployeeDetailPage() {
   const [loading,     setLoading]     = useState(true)
   const [error,       setError]       = useState(null)
   const [editing,     setEditing]     = useState(false)
+  // 'idle' | 'refreshing' (save done, refetch pending) | 'failed' (refetch failed: the loaded record is stale)
+  const [refreshState, setRefreshState] = useState('idle')
   const [saving,       setSaving]       = useState(false)
   const [saveError,    setSaveError]    = useState('')
   const [saveSuccess,  setSaveSuccess]  = useState(false)
   const [saveWarnings, setSaveWarnings] = useState([])
   const { busyId: previewBusyId, error: previewError, preview: reportPreview, openPreview, closePreview } = useReportPreview()
   const [reportError,  setReportError]  = useState('')
+  const { status: scheduleStatus, catalogue: scheduleCatalogue } = useWorkSchedules()
+  const weeklyHoursOptions = hoursOptions(scheduleCatalogue)
 
   const [form, setForm] = useState({
     // Employment & Role
@@ -836,54 +896,7 @@ export default function EmployeeDetailPage() {
         setEmployee(emp)
         setDepartments(depts)
         setManagers(mgrs)
-        setForm({
-          // Employment & Role
-          job_title:              emp.job_title              ?? '',
-          department_id:          emp.department_id          ?? '',
-          manager_id:             emp.manager_id             ?? '',
-          phone:                  emp.phone                  ?? '',
-          start_date:             emp.start_date             ? emp.start_date.slice(0, 10) : '',
-          probation_end_date:     emp.probation_end_date     ? emp.probation_end_date.slice(0, 10) : '',
-          onboarding_status:      emp.onboarding_status      ?? 'IN_PROGRESS',
-          employment_type:        emp.employment_type        ?? '',
-          work_schedule_type:     emp.work_schedule_type     ?? '',
-          weekly_working_hours:   emp.weekly_working_hours   != null ? String(emp.weekly_working_hours) : '',
-          work_location:          emp.work_location          ?? '',
-          salary_scale_tier:      emp.salary_scale_tier      ?? '',
-          // Initialised from the stored value (HR only: the API withholds it from managers).
-          salary_monthly:         salaryToInput(emp.salary_monthly),
-          next_line_of_promotion: emp.next_line_of_promotion ?? '',
-          // Personal & Identity
-          nic_number:                emp.nic_number                ?? '',
-          tax_account_number:        emp.tax_account_number        ?? '',
-          date_of_birth:             emp.date_of_birth             ? emp.date_of_birth.slice(0, 10) : '',
-          nationality:               emp.nationality               ?? '',
-          id_document_type:          emp.id_document_type          ?? '',
-          passport_number:           emp.passport_number           ?? '',
-          work_permit_details:       emp.work_permit_details       ?? '',
-          work_authorisation_expiry: emp.work_authorisation_expiry ? emp.work_authorisation_expiry.slice(0, 10) : '',
-          // Address
-          address_line_1: emp.address_line_1 ?? '',
-          address_line_2: emp.address_line_2 ?? '',
-          locality:       emp.locality       ?? '',
-          district:       emp.district       ?? '',
-          country:        emp.country        ?? '',
-          postal_code:    emp.postal_code    ?? '',
-          // Banking
-          bank_name:           emp.bank_name           ?? '',
-          bank_account_number: emp.bank_account_number ?? '',
-          // Emergency Contact
-          emergency_contact_name:         emp.emergency_contact_name         ?? '',
-          emergency_contact_relationship: emp.emergency_contact_relationship ?? '',
-          emergency_contact_phone:        emp.emergency_contact_phone        ?? '',
-          // Education & Previous Employment
-          highest_qualification:     emp.highest_qualification     ?? '',
-          field_of_study:            emp.field_of_study            ?? '',
-          educational_institution:   emp.educational_institution   ?? '',
-          previous_job_title:        emp.previous_job_title        ?? '',
-          previous_company_name:     emp.previous_company_name     ?? '',
-          employment_history_summary: emp.employment_history_summary ?? '',
-        })
+        setForm(formFromEmployee(emp))
       })
       .catch(() => setError('Failed to load employee details.'))
       .finally(() => setLoading(false))
@@ -891,18 +904,32 @@ export default function EmployeeDetailPage() {
 
   const set = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }))
 
+  // Editing always starts from the latest loaded record, and never while a post-save refresh is unfinished or failed.
+  const startEditing = () => {
+    if (!employee || refreshState !== 'idle') return
+    setForm(formFromEmployee(employee))
+    setSaveError('')
+    setEditing(true)
+  }
+  const cancelEditing = () => {
+    if (employee) setForm(formFromEmployee(employee))   // discard every unsaved change, including weekly hours
+    setSaveError('')
+    setEditing(false)
+  }
+
   const handleSave = async (e) => {
     e.preventDefault()
     setSaveError(''); setSaveSuccess(false); setSaving(true)
     try {
       // salary_monthly is sent only when it changed (number) or was emptied (null); see lib/salaryEdit.js
-      const { salary_monthly: salaryInput, ...rest } = form
+      // weekly_working_hours follows the same rule (lib/weeklyHoursEdit.js): omitted unless deliberately changed or cleared
+      const { salary_monthly: salaryInput, weekly_working_hours: hoursInput, ...rest } = form
       const payload = {
         ...rest,
         ...salaryPayload(salaryInput, employee?.salary_monthly),
+        ...weeklyHoursPayload(hoursInput, employee?.weekly_working_hours),
         department_id:        form.department_id        ? Number(form.department_id)        : null,
         manager_id:           form.manager_id           ? Number(form.manager_id)           : null,
-        weekly_working_hours: form.weekly_working_hours ? Number(form.weekly_working_hours) : null,
         // Blank strings become null for optional fields
         date_of_birth:             form.date_of_birth             || null,
         work_authorisation_expiry: form.work_authorisation_expiry || null,
@@ -911,9 +938,16 @@ export default function EmployeeDetailPage() {
       setSaveWarnings(describeSalaryWarnings(saved?.salary_warnings))
       setSaveSuccess(true)
       setEditing(false)
-      // Refresh employee data
-      const updated = await getEmployee(id)
-      setEmployee(updated)
+      // Refresh employee data, then rebuild the draft from it. Edit stays blocked until this finishes.
+      setRefreshState('refreshing')
+      try {
+        const updated = await getEmployee(id)
+        setEmployee(updated)
+        setForm(formFromEmployee(updated))
+        setRefreshState('idle')
+      } catch (_) {
+        setRefreshState('failed')   // saved, but the loaded record is stale: do not reopen against it
+      }
       setTimeout(() => setSaveSuccess(false), 3000)
     } catch (err) {
       setSaveError(err.response?.data?.message || 'Failed to save changes.')
@@ -990,8 +1024,9 @@ export default function EmployeeDetailPage() {
           {/* Edit Profile — HR Admin only; managers have read-only access */}
           {!isManager && (
             <button
-              onClick={() => setEditing(!editing)}
-              className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white"
+              onClick={() => (editing ? cancelEditing() : startEditing())}
+              disabled={!editing && (refreshState !== 'idle' || saving)}
+              className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
               style={{ backgroundColor: '#1e3a5f' }}
             >
               {editing ? <X className="h-4 w-4" /> : <Edit2 className="h-4 w-4" />}
@@ -1066,6 +1101,12 @@ export default function EmployeeDetailPage() {
         </div>
       )}
 
+      {refreshState === 'failed' && (
+        <div className="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200" role="alert">
+          Your changes were saved, but the profile could not be refreshed. Reload the page before editing again.
+        </div>
+      )}
+
       {/* PDF report error banner (FR-16) */}
       {!isManager && reportPreview && (
         <PdfPreviewDialog
@@ -1103,6 +1144,7 @@ export default function EmployeeDetailPage() {
               <InfoField label="Employment Type" value={employee.employment_type?.replace(/_/g, ' ')} />
               <InfoField label="Work Schedule"   value={employee.work_schedule_type?.replace(/_/g, ' ')} />
               <InfoField label="Weekly Hours"    value={employee.weekly_working_hours != null ? `${employee.weekly_working_hours} hrs` : null} />
+              <div className="col-span-2 sm:col-span-3"><WorkSchedule hours={employee.weekly_working_hours} /></div>
               <InfoField label="Work Location"   value={employee.work_location} />
               <InfoField label="Salary Scale"    value={employee.salary_scale_tier} />
               {!isManager && <InfoField label="Monthly Salary (MUR)" value={employee.salary_monthly != null ? Number(employee.salary_monthly).toLocaleString() : null} />}
@@ -1275,9 +1317,25 @@ export default function EmployeeDetailPage() {
             </div>
             <div>
               <label htmlFor="edit-weekly-hours" className="mb-1 block text-xs font-medium text-slate-600">Weekly Working Hours</label>
-              <input id="edit-weekly-hours" type="number" min="1" max="80" value={form.weekly_working_hours} onChange={set('weekly_working_hours')}
-                placeholder="e.g. 40"
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+              <select id="edit-weekly-hours" value={form.weekly_working_hours} onChange={set('weekly_working_hours')}
+                disabled={scheduleStatus !== 'ready'}
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500">
+                <option value="">— Not recorded —</option>
+                {scheduleStatus === 'ready' && weeklyHoursOptions.map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}
+                {scheduleStatus === 'ready' && hoursToNumber(form.weekly_working_hours) !== null && !weeklyHoursOptions.some((o) => Number(o.value) === hoursToNumber(form.weekly_working_hours)) && (
+                  <option value={String(form.weekly_working_hours)}>{hoursToNumber(form.weekly_working_hours)} hours / week (existing value, not a company option)</option>
+                )}
+                {/* Catalogue loading or unavailable: keep the known recorded value visible, offer nothing else to pick. */}
+                {scheduleStatus !== 'ready' && hoursToNumber(form.weekly_working_hours) !== null && (
+                  <option value={String(form.weekly_working_hours)}>{hoursToNumber(form.weekly_working_hours)} hours / week (recorded)</option>
+                )}
+              </select>
+              {scheduleStatus === 'error' && (
+                <p className="mt-1 text-xs text-amber-700">
+                  Company schedules are unavailable, so weekly hours cannot be changed right now. The recorded value is kept; other fields can still be saved.
+                </p>
+              )}
+              <div className="mt-2"><WorkSchedule hours={form.weekly_working_hours} variant="compact" title="Schedule for this option" /></div>
             </div>
             <div>
               <label htmlFor="edit-work-location" className="mb-1 block text-xs font-medium text-slate-600">Work Location</label>
@@ -1504,7 +1562,7 @@ export default function EmployeeDetailPage() {
             </button>
             <button
               type="button"
-              onClick={() => { setEditing(false); setSaveError('') }}
+              onClick={cancelEditing}
               className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Cancel

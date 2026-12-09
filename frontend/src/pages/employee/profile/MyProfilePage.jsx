@@ -22,6 +22,7 @@ import { getMyEmployeeProfile, updateMyProfile, uploadMyAvatar } from '@/api/emp
 import { getMyLeaveBalance } from '@/api/leaveBalanceApi'
 import { useAuth }              from '@/context/AuthContext'
 import AvatarUpload             from '@/components/shared/AvatarUpload'
+import WorkSchedule             from '@/components/shared/WorkSchedule'
 import { CheckCircle2, Loader2, Lock, AlertCircle } from 'lucide-react'
 
 const INPUT_CLS = 'w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100'
@@ -202,6 +203,9 @@ export default function MyProfilePage() {
             <ReadOnlyField label="Work Schedule"     value={profile?.work_schedule_type?.replace(/_/g, ' ')} />
             <ReadOnlyField label="Weekly Hours"      value={profile?.weekly_working_hours != null ? `${profile.weekly_working_hours} hrs` : undefined} />
             <ReadOnlyField label="Work Location"     value={profile?.work_location} />
+          </div>
+          <div className="mt-4">
+            <WorkSchedule hours={profile?.weekly_working_hours} title="Your working schedule" />
           </div>
         </section>
 

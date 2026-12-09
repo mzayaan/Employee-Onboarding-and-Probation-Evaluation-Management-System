@@ -12,6 +12,13 @@ const cloudinaryPkg = require('cloudinary').v2;
 const { sequelize, User, EmployeeProfile, Department, ProbationPeriod, EvaluationCheckpoint, LeaveBalance, OnboardingDocument, TaskAssignment, DocumentType } = require('../models');
 const { Op, Transaction } = require('sequelize');
 const salaryService = require('../services/salaryBandService');
+const workSchedulePolicy = require('../config/workSchedulePolicy');
+
+const WEEKLY_HOURS_UNSUPPORTED = {
+  success: false,
+  code: 'WEEKLY_HOURS_UNSUPPORTED',
+  message: `weekly_working_hours must be one of the company schedule options: ${workSchedulePolicy.HOURS_OPTIONS.join(', ')}.`,
+};
 const { createAuditLog }                                    = require('../utils/auditLogger');
 const { validatePasswordStrength }                          = require('../utils/passwordValidator');
 const { sendWelcomeEmail, sendManagerAssignmentEmail }      = require('../utils/mailer');
@@ -244,6 +251,14 @@ const createEmployee = async (req, res) => {
       return res.status(400).json({ success: false, message: 'gender must be "Male" or "Female".' });
     }
 
+    // Weekly hours must be one of the company schedule options (each has one fixed schedule). Optional on the
+    // API as before; a supplied value that is not an option is refused. Start/finish/break keys are never read.
+    if (weekly_working_hours !== undefined && weekly_working_hours !== null && String(weekly_working_hours).trim() !== ''
+        && !workSchedulePolicy.isSupportedHours(weekly_working_hours)) {
+      await t.rollback();
+      return res.status(400).json(WEEKLY_HOURS_UNSUPPORTED);
+    }
+
     // FR-01: HR can create accounts for all roles including DIRECTOR.
     // SYSTEM_ADMIN is included so that additional SYSTEM_ADMIN accounts can be provisioned.
     const allowedRoles = ['NEW_EMPLOYEE', 'LINE_MANAGER', 'HR_ADMIN', 'SYSTEM_ADMIN', 'DIRECTOR'];
@@ -445,7 +460,7 @@ const createEmployee = async (req, res) => {
       date_of_birth:               date_of_birth               || null,
       employment_type:             employment_type              || null,
       work_schedule_type:          work_schedule_type           || null,
-      weekly_working_hours:        weekly_working_hours         || null,
+      weekly_working_hours:        workSchedulePolicy.normaliseHours(weekly_working_hours),
       work_location:               work_location?.trim()        || null,
       evaluation_status:           evaluation_status            || (role === 'NEW_EMPLOYEE' ? 'PROBATION' : null),
       employment_history_summary:  employment_history_summary   || null,
@@ -853,6 +868,7 @@ const updateEmployeeProfile = async (req, res) => {
       gender,
       nationality,
       salary_monthly,
+      weekly_working_hours,
       // employment_status is intentionally excluded: it may only be changed by the
       // Director-approval workflow (approveRecommendation in directorController).
       // Accepting it here would allow HR to bypass the approval chain (G03-FIX).
@@ -910,6 +926,28 @@ const updateEmployeeProfile = async (req, res) => {
       return res.status(400).json({ success: false, message: 'gender must be Male or Female.' });
     }
 
+    // Weekly hours: undefined leaves the stored value alone; blank clears it; a changed value must be one of the
+    // company schedule options. An unchanged legacy value (for example 37.5) is accepted so unrelated edits still
+    // work, and no start/finish/break key is read from the request.
+    let nextWeeklyHours;
+    if (weekly_working_hours !== undefined) {
+      const blank = weekly_working_hours === null || (typeof weekly_working_hours === 'string' && weekly_working_hours.trim() === '');
+      if (blank) {
+        nextWeeklyHours = null;
+      } else {
+        const n = workSchedulePolicy.normaliseHours(weekly_working_hours);
+        if (n === null) {
+          await closeTx('rollback');
+          return res.status(400).json({ success: false, message: 'weekly_working_hours must be a valid number of hours.' });
+        }
+        if (n !== workSchedulePolicy.normaliseHours(profile.weekly_working_hours) && !workSchedulePolicy.isSupportedHours(n)) {
+          await closeTx('rollback');
+          return res.status(400).json(WEEKLY_HOURS_UNSUPPORTED);
+        }
+        nextWeeklyHours = n;
+      }
+    }
+
     // Use explicit undefined checks so that intentional null values (e.g.
     // unsetting a manager) are preserved instead of falling back to the
     // existing value. The ?? operator would swallow null and prevent clearing.
@@ -925,6 +963,7 @@ const updateEmployeeProfile = async (req, res) => {
       gender:             gender            !== undefined ? gender                   : profile.gender,
       nationality:        nationality       !== undefined ? nationality?.trim()      : profile.nationality,
       salary_monthly:     salary_monthly    !== undefined ? salary_monthly           : profile.salary_monthly,
+      ...(nextWeeklyHours !== undefined ? { weekly_working_hours: nextWeeklyHours } : {}),
       updated_at:         new Date(),
     };
     await (tx ? profile.update(profilePatch, { transaction: tx }) : profile.update(profilePatch));
