@@ -64,6 +64,9 @@ app.use(cors({
   origin:       corsOrigin,
   methods:      ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
+  // The browser may only read these response headers cross-origin: the confirmation-letter preview token
+  // (carried back on issue) and the file name.
+  exposedHeaders: ['X-Letter-Preview-Token', 'Content-Disposition'],
   credentials:  true,
 }));
 
@@ -156,6 +159,7 @@ const hrdcTrainingRoutes    = require('./routes/hrdcTrainingRoutes');
 const systemConfigRoutes    = require('./routes/systemConfigRoutes');
 const salaryBandRoutes      = require('./routes/salaryBandRoutes');
 const workScheduleRoutes     = require('./routes/workScheduleRoutes');
+const confirmationLetterRoutes = require('./routes/confirmationLetterRoutes');
 
 app.use('/api/auth',              authRoutes);
 app.use('/api/departments',       departmentRoutes);
@@ -179,6 +183,7 @@ app.use('/api/hrdc-training',     hrdcTrainingRoutes);
 app.use('/api/system-config',     systemConfigRoutes);
 app.use('/api/salary-bands',      salaryBandRoutes);
 app.use('/api/work-schedules',    workScheduleRoutes);
+app.use('/api/confirmation-letters', confirmationLetterRoutes);
 
 // =============================================================================
 // 404 HANDLER

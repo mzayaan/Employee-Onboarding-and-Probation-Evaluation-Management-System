@@ -116,6 +116,8 @@ import SalaryBandsPage      from '@/pages/admin/SalaryBandsPage'
 import MyTrainingPage       from '@/pages/employee/training/MyTrainingPage'
 // My Profile — NEW_EMPLOYEE self-service profile completion (Spec s.2.3.1, s.4.4)
 import MyProfilePage        from '@/pages/employee/profile/MyProfilePage'
+import MyConfirmationLetterPage from '@/pages/employee/letter/MyConfirmationLetterPage'
+import CompanyLetterSettingsPage from '@/pages/admin/CompanyLetterSettingsPage'
 
 // Root redirect — sends authenticated users to their dashboard
 function RootRedirect() {
@@ -221,6 +223,8 @@ export default function App() {
             <Route path="/employee/training"           element={<MyTrainingPage />} />
             {/* Spec s.2.3.1, s.4.4 — employee self-service profile completion */}
             <Route path="/employee/profile"            element={<MyProfilePage />} />
+
+            <Route path="/employee/confirmation-letter" element={<MyConfirmationLetterPage />} />
             {/* FR-12 — employee reads and acknowledges development reviews */}
             <Route path="/employee/development-reviews" element={<MyDevelopmentReviewsPage />} />
             {/* FR-12 — employee views notes, submits feedback, responds to notes */}
@@ -239,6 +243,8 @@ export default function App() {
             <Route path="/admin/system-config"  element={<SystemConfigPage />} />
             {/* Company salary bands and band policy (enforcement off by default) */}
             <Route path="/admin/salary-bands"   element={<SalaryBandsPage />} />
+
+            <Route path="/admin/company-letter"  element={<CompanyLetterSettingsPage />} />
           </Route>
 
           {/* ── Notifications — all authenticated roles (FR-09) ───────── */}

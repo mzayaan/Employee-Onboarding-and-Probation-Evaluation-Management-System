@@ -99,7 +99,12 @@ const AuditLog = sequelize.define('AuditLog', {
       'SALARY_BAND_CREATED',
       'SALARY_BAND_APPROVED',
       'SALARY_BAND_RETIRED',
-      'SALARY_POLICY_UPDATED'
+      'SALARY_POLICY_UPDATED',
+      // Employee confirmation letter (employee-facing; separate from the internal evaluation report)
+      'CONFIRMATION_LETTER_PREVIEWED',
+      'CONFIRMATION_LETTER_ISSUED',
+      'CONFIRMATION_LETTER_DOWNLOADED',
+      'COMPANY_LETTER_SETTINGS_UPDATED'
     ),
     allowNull: false,
   },

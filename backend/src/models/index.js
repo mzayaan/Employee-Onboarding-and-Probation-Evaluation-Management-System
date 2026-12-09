@@ -44,6 +44,8 @@ const SalaryBand          = require('./SalaryBand');
 const SalaryBandReference = require('./SalaryBandReference');
 const SalaryPolicySetting = require('./SalaryPolicySetting');
 const DevelopmentReview   = require('./DevelopmentReview');
+const CompanyLetterSetting = require('./CompanyLetterSetting');
+const ConfirmationLetter   = require('./ConfirmationLetter');
 
 // =============================================================================
 // ASSOCIATIONS
@@ -669,4 +671,6 @@ module.exports = {
   SalaryBandReference,
   SalaryPolicySetting,
   DevelopmentReview,
+  CompanyLetterSetting,
+  ConfirmationLetter,
 };

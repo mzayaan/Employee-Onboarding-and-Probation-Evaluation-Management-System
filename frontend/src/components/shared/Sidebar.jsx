@@ -68,6 +68,7 @@ const NAV_ITEMS = {
     { to: '/employee/tasks',           icon: ClipboardList,    label: 'My Tasks'        },
     { to: '/employee/self-assessments',icon: BarChart3,        label: 'Self-Assessment' },
     { to: '/employee/contract',        icon: FileSignature,    label: 'My Contract'     },
+    { to: '/employee/confirmation-letter', icon: BadgeCheck,   label: 'Confirmation Letter' },
     { to: '/employee/tax-declaration', icon: Calculator,       label: 'Tax Declaration' },
     { to: '/employee/training',           icon: GraduationCap,  label: 'My Training'          },
     { to: '/employee/development-reviews',   icon: HeartHandshake,    label: 'Development Reviews'  },
@@ -81,6 +82,7 @@ const NAV_ITEMS = {
     { to: '/admin/audit-log',    icon: ShieldCheck,       label: 'Audit Log'         },
     { to: '/admin/system-config',icon: SlidersHorizontal, label: 'Min. Salary Config' },
     { to: '/admin/salary-bands', icon: SlidersHorizontal, label: 'Salary Bands'       },
+    { to: '/admin/company-letter', icon: FileSignature,   label: 'Company Letter Details' },
     { to: '/notifications',      icon: Bell,              label: 'Notifications'      },
   ],
   // Block 9 — Director role (lecturer requirement: Director final approval)

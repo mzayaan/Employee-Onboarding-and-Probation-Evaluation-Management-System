@@ -25,6 +25,7 @@ import {
 } from '@/api/directorApi'
 import useReportPreview from '@/hooks/useReportPreview'
 import PdfPreviewDialog from '@/components/shared/PdfPreviewDialog'
+import ConfirmationLetterAction from '@/components/letters/ConfirmationLetterAction'
 import {
   ClipboardCheck, Loader2, AlertCircle, CheckCircle2,
   ChevronDown, ChevronUp, ThumbsUp, ThumbsDown, RefreshCw, FileDown, History,
@@ -371,6 +372,14 @@ function AllRecommendationsTable({ recs }) {
                         : <FileDown className="h-3.5 w-3.5" />}
                       Preview PDF
                     </button>
+                  )}
+                  {isApproved && r.recommendation_type === 'CONFIRM' && (
+                    <span className="ml-2">
+                      <ConfirmationLetterAction
+                        recId={r.rec_id}
+                        employeeName={`${emp?.user?.first_name ?? ''} ${emp?.user?.last_name ?? ''}`.trim() || 'employee'}
+                      />
+                    </span>
                   )}
                 </td>
               </tr>
