@@ -254,3 +254,26 @@ describe('canonicaliseSalary and cents comparison (correction pass)', () => {
     expect(S.planEvaluation({ title: 'Accountant', salary: '20000.50' }, { title: 'Accountant', salary: 20000.51 }).salaryChanged).toBe(true);
   });
 });
+
+describe('bandAvailability and minimumConflict (salary slider support)', () => {
+  const row = (over = {}) => ({ job_title: 'Test Clerk', job_title_normalised: 'test clerk', band_min_mur: 20000, band_max_mur: 30000, effective_from: '2026-01-01', effective_to: null, status: 'APPROVED', ...over });
+  test('TC-SALB-U20 AVAILABLE only for an APPROVED band in force; every other state is named and carries no band', () => {
+    expect(S.bandAvailability([row()], 'Test Clerk', '2026-12-01')).toEqual(expect.objectContaining({ status: 'AVAILABLE' }));
+    expect(S.bandAvailability([], 'Test Clerk', '2026-12-01')).toEqual({ status: 'NONE', band: null });
+    expect(S.bandAvailability([row({ status: 'PROPOSED' })], 'Test Clerk', '2026-12-01')).toEqual({ status: 'AWAITING_APPROVAL', band: null });
+    expect(S.bandAvailability([row({ effective_to: '2026-06-01' })], 'Test Clerk', '2026-12-01')).toEqual({ status: 'EXPIRED', band: null });
+    expect(S.bandAvailability([row({ effective_from: '2027-01-01' })], 'Test Clerk', '2026-12-01')).toEqual({ status: 'NOT_YET_EFFECTIVE', band: null });
+    expect(S.bandAvailability([row({ status: 'RETIRED' })], 'Test Clerk', '2026-12-01')).toEqual({ status: 'RETIRED', band: null });
+  });
+  test('TC-SALB-U21 another title\'s rows are ignored (no fuzzy matching) and the end date is exclusive', () => {
+    expect(S.bandAvailability([row()], 'Test Clerk II', '2026-12-01').status).toBe('NONE');
+    expect(S.bandAvailability([row({ effective_to: '2026-12-01' })], 'Test Clerk', '2026-12-01').status).toBe('EXPIRED');
+    expect(S.bandAvailability([row({ effective_from: '2026-12-01' })], 'Test Clerk', '2026-12-01').status).toBe('AVAILABLE');
+  });
+  test('TC-SALB-U22 minimumConflict: only a band that dips below the configured minimum conflicts; figures are never altered', () => {
+    expect(S.minimumConflict({ band_min_mur: 15000, band_max_mur: 40000 }, 17745)).toEqual({ kind: 'MIN_BELOW_CONFIGURED', band_min_mur: 15000, band_max_mur: 40000, configured_minimum: 17745 });
+    expect(S.minimumConflict({ band_min_mur: 9000, band_max_mur: 12000 }, 17745).kind).toBe('MAX_BELOW_CONFIGURED');
+    expect(S.minimumConflict({ band_min_mur: 17745, band_max_mur: 20000 }, 17745)).toBeNull();
+    expect(S.minimumConflict(null, 17745)).toBeNull(); expect(S.minimumConflict({ band_min_mur: 1, band_max_mur: 2 }, null)).toBeNull();
+  });
+});

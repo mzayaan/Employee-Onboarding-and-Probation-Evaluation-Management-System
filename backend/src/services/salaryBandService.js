@@ -114,6 +114,43 @@ function findBand(bands, title, referenceDate) {
     .sort((a, b) => toDate(b.effective_from) - toDate(a.effective_from))[0] || null;
 }
 
+/**
+ * Why a title does or does not have a usable band on a reference date. Pure.
+ *   AVAILABLE          an APPROVED band is in force (this is the only status that drives the salary slider)
+ *   NOT_YET_EFFECTIVE  an APPROVED band exists but starts after the date
+ *   EXPIRED            an APPROVED band existed but ended on or before the date
+ *   AWAITING_APPROVAL  only PROPOSED rows exist (never applied)
+ *   RETIRED            only RETIRED rows exist
+ *   NONE               no row at all for the title (unresolved or not loaded)
+ * Never falls back to another title or to the configured minimum.
+ */
+function bandAvailability(rows, title, referenceDate) {
+  const key = normaliseTitle(title);
+  const own = (rows || []).filter((b) => (b.job_title_normalised || normaliseTitle(b.job_title)) === key);
+  const band = findBand(own, title, referenceDate);
+  if (band) return { status: 'AVAILABLE', band };
+  const d = toDate(referenceDate);
+  const approved = own.filter((b) => b.status === 'APPROVED');
+  if (approved.some((b) => toDate(b.effective_from) > d)) return { status: 'NOT_YET_EFFECTIVE', band: null };
+  if (approved.length) return { status: 'EXPIRED', band: null };
+  if (own.some((b) => b.status === 'PROPOSED')) return { status: 'AWAITING_APPROVAL', band: null };
+  if (own.some((b) => b.status === 'RETIRED')) return { status: 'RETIRED', band: null };
+  return { status: 'NONE', band: null };
+}
+
+/**
+ * Relationship between a band and the configured minimum salary. The sourced figures are never altered:
+ * a conflict is reported so that the interface does not pre-fill a salary the server would refuse.
+ * Returns null (no conflict) or { kind: 'MIN_BELOW_CONFIGURED' | 'MAX_BELOW_CONFIGURED', ... }.
+ */
+function minimumConflict(band, configuredMinimum) {
+  if (!band || configuredMinimum === null || configuredMinimum === undefined) return null;
+  const min = Number(band.band_min_mur); const max = Number(band.band_max_mur); const floor = Number(configuredMinimum);
+  if (max < floor) return { kind: 'MAX_BELOW_CONFIGURED', band_min_mur: min, band_max_mur: max, configured_minimum: floor };
+  if (min < floor) return { kind: 'MIN_BELOW_CONFIGURED', band_min_mur: min, band_max_mur: max, configured_minimum: floor };
+  return null;
+}
+
 const money = (n) => `Rs ${Number(n).toLocaleString('en-MU')}`;
 
 /** True when company-band enforcement applies on the reference date. */
@@ -192,6 +229,6 @@ function decide({ path, existing, incoming, today, startDate, minimum, configure
 
 module.exports = {
   MAX_SALARY, toCents, sameAmount, canonicaliseSalary,
-  normaliseTitle, referenceDateFor, salaryIntent, planEvaluation, findBand, enforcementActive,
+  normaliseTitle, referenceDateFor, salaryIntent, planEvaluation, findBand, bandAvailability, minimumConflict, enforcementActive,
   checkConfiguredMinimum, checkCompanyBand, evaluateSalary, decide,
 };

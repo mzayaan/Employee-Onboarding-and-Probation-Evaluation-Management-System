@@ -73,4 +73,23 @@ async function loadBands(title, referenceDate, { withReferences = false, tolerat
   }
 }
 
-module.exports = { DEFAULT_SETTINGS, isMissingTable, loadMinimum, loadSettings, loadBands };
+/**
+ * Every band row for a title whatever its status or dates, with references. Used only for guidance, so
+ * HR can be told WHY no band applies (awaiting approval, expired, not yet effective, retired).
+ * Returns { rows, tableMissing }. A missing table is reported, not thrown, only when tolerateMissingTable.
+ */
+async function loadAllBandsForTitle(title, { tolerateMissingTable = false } = {}) {
+  try {
+    const rows = await SalaryBand.findAll({
+      where: { job_title_normalised: normaliseTitle(title) },
+      order: [['effective_from', 'DESC']],
+      include: [{ model: SalaryBandReference, as: 'references' }],
+    });
+    return { rows: rows.map((r) => (typeof r.toJSON === 'function' ? r.toJSON() : r)), tableMissing: false };
+  } catch (err) {
+    if (tolerateMissingTable && isMissingTable(err)) return { rows: [], tableMissing: true };
+    throw err;
+  }
+}
+
+module.exports = { DEFAULT_SETTINGS, isMissingTable, loadMinimum, loadSettings, loadBands, loadAllBandsForTitle };

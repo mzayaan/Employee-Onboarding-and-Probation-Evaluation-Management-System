@@ -16,10 +16,12 @@ import { getSalaryGuidance } from '@/api/salaryBandApi'
 
 const mur = (n) => `Rs ${Number(n).toLocaleString('en-MU')}`
 
-export default function SalaryGuidance({ jobTitle, date }) {
-  const [data, setData] = useState(null)
+export default function SalaryGuidance({ jobTitle, date, data: supplied }) {
+  const [fetched, setData] = useState(null)
+  const data = supplied !== undefined ? supplied : fetched
 
   useEffect(() => {
+    if (supplied !== undefined) return undefined   // the parent already loaded it: no second request
     const title = (jobTitle || '').trim()
     if (!title) { setData(null); return undefined }
     let cancelled = false
@@ -29,7 +31,7 @@ export default function SalaryGuidance({ jobTitle, date }) {
         .catch(() => { if (!cancelled) setData(null) })
     }, 400)
     return () => { cancelled = true; clearTimeout(t) }
-  }, [jobTitle, date])
+  }, [jobTitle, date, supplied])
 
   if (!data) return null
   const { configured_minimum: min, enforcement, band } = data
@@ -47,7 +49,7 @@ export default function SalaryGuidance({ jobTitle, date }) {
           {band ? (
             <>
               <p>
-                Company band for {band.job_title}: <strong>{mur(band.band_min_mur)} – {mur(band.band_max_mur)}</strong>
+                Company salary band — PRB 2026 reference for {band.job_title}: <strong>{mur(band.band_min_mur)} – {mur(band.band_max_mur)}</strong>
                 {' '}(from {band.effective_from}).
                 {enforcement.active
                   ? ' Salaries outside this band are checked when saved.'
@@ -60,6 +62,13 @@ export default function SalaryGuidance({ jobTitle, date }) {
                   {r.conditional_progression && (<><br />Progression outside the band: {r.conditional_progression}</>)}
                 </p>
               ))}
+              <p className="text-slate-500" data-testid="band-mapping">
+                {band.mapping_class === 'DIRECT'
+                  ? 'Exact match: the PRB 2026 scale carries this job title.'
+                  : band.mapping_class === 'COMPANY_SET'
+                    ? 'Set by the company rather than taken from a PRB scale.'
+                    : `Company approximation: this title is not in the PRB 2026 scale, so the comparator above is used (${String(band.mapping_class || 'unclassified').toLowerCase()} match).`}
+              </p>
               <p className="text-slate-400">{band.reference_note}</p>
             </>
           ) : (

@@ -47,11 +47,12 @@ const getGuidance = async (req, res) => {
     if (!isDay(date)) return fail(res, 400, 'date must be a valid YYYY-MM-DD date.');
 
     const [minimum, settings] = await Promise.all([store.loadMinimum(date), store.loadSettings()]);
+    const enforcing = service.enforcementActive(settings, date);
     // A missing band table is tolerated only while enforcement is off; otherwise "no band" would be misleading.
-    const bands = await store.loadBands(title, date, {
-      withReferences: true, tolerateMissingTable: !service.enforcementActive(settings, date),
-    });
-    const band = service.findBand(bands, title, date);
+    const { rows, tableMissing } = await store.loadAllBandsForTitle(title, { tolerateMissingTable: !enforcing });
+    const found = service.bandAvailability(rows, title, date);
+    const band = found.band;
+    const availability = tableMissing ? 'NOT_INSTALLED' : found.status;
     return res.json({
       success: true,
       data: {
@@ -59,11 +60,13 @@ const getGuidance = async (req, res) => {
         reference_date: date,
         configured_minimum: minimum,
         enforcement: {
-          active: service.enforcementActive(settings, date),
+          active: enforcing,
           enforcement_from: settings.enforcement_from,
           unmapped_title_policy: settings.unmapped_title_policy,
           ceiling_policy: settings.ceiling_policy,
         },
+        availability,
+        minimum_conflict: service.minimumConflict(band, minimum ? minimum.value : null),
         band: band ? {
           band_id: band.band_id, job_title: band.job_title,
           band_min_mur: Number(band.band_min_mur), band_max_mur: Number(band.band_max_mur),

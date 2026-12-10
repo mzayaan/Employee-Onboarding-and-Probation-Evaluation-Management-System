@@ -5,7 +5,7 @@
 // FR-04, FR-12, FR-16 | NFR-03 | Objective 1
 // =============================================================================
 
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import AppShell from '@/components/shared/AppShell'
 import { useAuth } from '@/context/AuthContext'
@@ -18,6 +18,7 @@ import PdfPreviewDialog from '@/components/shared/PdfPreviewDialog'
 import { ArrowLeft, Loader2, Save, AlertCircle, FileDown, Edit2, X, ClipboardList, PlusCircle, BarChart3, FileText, ChevronDown, ChevronUp } from 'lucide-react'
 import { getContractByProfile, createContract } from '@/api/contractApi'
 import SalaryGuidance from '@/components/shared/SalaryGuidance'
+import SalaryRangeField from '@/components/shared/SalaryRangeField'
 import WorkSchedule from '@/components/shared/WorkSchedule'
 import useWorkSchedules from '@/hooks/useWorkSchedules'
 import { hoursOptions, hoursToNumber } from '@/lib/workSchedule'
@@ -856,6 +857,8 @@ export default function EmployeeDetailPage() {
   // 'idle' | 'refreshing' (save done, refetch pending) | 'failed' (refetch failed: the loaded record is stale)
   const [refreshState, setRefreshState] = useState('idle')
   const [saving,       setSaving]       = useState(false)
+  const [salaryBlocked, setSalaryBlocked] = useState(false)   // a different job title's salary band is still loading
+  const setSalaryDraft = useCallback((v) => setForm((prev) => ({ ...prev, salary_monthly: v })), [])
   const [saveError,    setSaveError]    = useState('')
   const [saveSuccess,  setSaveSuccess]  = useState(false)
   const [saveWarnings, setSaveWarnings] = useState([])
@@ -919,6 +922,7 @@ export default function EmployeeDetailPage() {
 
   const handleSave = async (e) => {
     e.preventDefault()
+    if (salaryBlocked) return   // never save a salary that belongs to the previous job title
     setSaveError(''); setSaveSuccess(false); setSaving(true)
     try {
       // salary_monthly is sent only when it changed (number) or was emptied (null); see lib/salaryEdit.js
@@ -1346,12 +1350,18 @@ export default function EmployeeDetailPage() {
             {!isManager && (
               <div>
                 <label htmlFor="edit-salary-monthly" className="mb-1 block text-xs font-medium text-slate-600">Monthly Salary (MUR)</label>
-                <input id="edit-salary-monthly" type="number" min="0" step="0.01" value={form.salary_monthly} onChange={set('salary_monthly')}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+                <SalaryRangeField
+                  id="edit-salary-monthly"
+                  value={form.salary_monthly}
+                  setValue={setSalaryDraft}
+                  jobTitle={form.job_title}
+                  storedTitle={employee?.job_title ?? ''}
+                  storedSalary={employee?.salary_monthly}
+                  onBlockingChange={setSalaryBlocked}
+                />
                 <p className="mt-1 text-xs text-slate-400">
-                  Change it together with the job title when the new role needs a different salary. Emptying the field removes the recorded salary.
+                  Choosing a different job title fills in the minimum of its company band; review it before saving. Emptying the field removes the recorded salary.
                 </p>
-                <SalaryGuidance jobTitle={form.job_title} />
               </div>
             )}
             <div>
@@ -1553,7 +1563,7 @@ export default function EmployeeDetailPage() {
           <div className="mt-6 flex gap-3">
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || salaryBlocked}
               className="inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
               style={{ backgroundColor: '#1e3a5f' }}
             >

@@ -752,3 +752,96 @@ describe('Audit ENUM and prepared SQL (static checks)', () => {
     expect((sql.match(/INSERT INTO salary_band_references/g) || []).length).toBeGreaterThanOrEqual(99);
   });
 });
+
+// =============================================================================
+// Salary auto-selection support: GET /api/salary-bands/guidance reports WHY a title has or lacks a usable band
+// (availability) and any conflict with the configured minimum. Approved SYNTHETIC bands only, in the in-memory fake.
+// The slider is a convenience: the write paths above remain the authority and are re-checked at the boundaries here.
+// TC-SALR-10x | FR-04 | Objective 1
+// =============================================================================
+describe('Guidance availability for the salary slider', () => {
+  const ask = (title, date = '2026-12-01') =>
+    request(app).get(`/api/salary-bands/guidance?job_title=${encodeURIComponent(title)}&date=${date}`).set('Authorization', HR);
+  const synthetic = (over = {}) => addBand({ job_title: 'Test Clerk', job_title_normalised: 'test clerk', band_min_mur: 20000, band_max_mur: 30000, ...over });
+
+  test('TC-SALR-100 an approved effective band is AVAILABLE with its limits, mapping class and references; no conflict', async () => {
+    const b = synthetic({ mapping_class: 'APPROXIMATE' });
+    db.refs.push({ reference_id: 1, band_id: b.band_id, prb_file: 'x.pdf', source_url: 'https://example.test/x.pdf', prb_grade: 'Comparator (T1)', prb_code: 'T1', printed_page: 3, conditional_progression: 'Rs 99,999 on a condition' });
+    const res = await ask('  TEST   clerk ');
+    expect(res.status).toBe(200);
+    expect(res.body.data.availability).toBe('AVAILABLE');
+    expect(res.body.data.minimum_conflict).toBeNull();
+    expect(res.body.data.band).toEqual(expect.objectContaining({ band_min_mur: 20000, band_max_mur: 30000, mapping_class: 'APPROXIMATE' }));
+    expect(res.body.data.band.references[0].conditional_progression).toMatch(/condition/);
+  });
+  test('TC-SALR-101 missing, proposed, expired, future-effective and retired bands are reported by status and never applied', async () => {
+    expect((await ask('Nothing Here')).body.data).toEqual(expect.objectContaining({ availability: 'NONE', band: null }));
+    synthetic({ job_title: 'Test Proposed', job_title_normalised: 'test proposed', status: 'PROPOSED' });
+    expect((await ask('Test Proposed')).body.data).toEqual(expect.objectContaining({ availability: 'AWAITING_APPROVAL', band: null }));
+    synthetic({ job_title: 'Test Expired', job_title_normalised: 'test expired', effective_from: '2026-01-01', effective_to: '2026-06-01' });
+    expect((await ask('Test Expired')).body.data).toEqual(expect.objectContaining({ availability: 'EXPIRED', band: null }));
+    synthetic({ job_title: 'Test Future', job_title_normalised: 'test future', effective_from: '2027-03-01' });
+    expect((await ask('Test Future')).body.data).toEqual(expect.objectContaining({ availability: 'NOT_YET_EFFECTIVE', band: null }));
+    synthetic({ job_title: 'Test Retired', job_title_normalised: 'test retired', status: 'RETIRED' });
+    expect((await ask('Test Retired')).body.data).toEqual(expect.objectContaining({ availability: 'RETIRED', band: null }));
+    // the effective-date edge: a band ending on the reference date is already expired, one starting on it is in force
+    synthetic({ job_title: 'Test Edge', job_title_normalised: 'test edge', effective_from: '2026-12-01', effective_to: '2027-01-01' });
+    expect((await ask('Test Edge', '2026-12-01')).body.data.availability).toBe('AVAILABLE');
+    expect((await ask('Test Edge', '2027-01-01')).body.data.availability).toBe('EXPIRED');
+  });
+  test('TC-SALR-102 a title never borrows another title\'s band or the configured minimum (no fuzzy matching)', async () => {
+    synthetic();
+    const res = await ask('Test Clerk II');
+    expect(res.body.data.availability).toBe('NONE'); expect(res.body.data.band).toBeNull();
+    expect(res.body.data.configured_minimum.value).toBe(17745);       // reported separately, never presented as the title's band
+  });
+  test('TC-SALR-103 a band below the configured minimum is reported as a conflict with its sourced figures unchanged', async () => {
+    synthetic({ job_title: 'Test Low', job_title_normalised: 'test low', band_min_mur: 15000, band_max_mur: 40000 });
+    const low = (await ask('Test Low')).body.data;
+    expect(low.band.band_min_mur).toBe(15000); expect(low.band.band_max_mur).toBe(40000);
+    expect(low.minimum_conflict).toEqual({ kind: 'MIN_BELOW_CONFIGURED', band_min_mur: 15000, band_max_mur: 40000, configured_minimum: 17745 });
+    synthetic({ job_title: 'Test Tiny', job_title_normalised: 'test tiny', band_min_mur: 9000, band_max_mur: 12000 });
+    expect((await ask('Test Tiny')).body.data.minimum_conflict.kind).toBe('MAX_BELOW_CONFIGURED');
+    synthetic({ job_title: 'Test Exact', job_title_normalised: 'test exact', band_min_mur: 17745, band_max_mur: 20000 });
+    expect((await ask('Test Exact')).body.data.minimum_conflict).toBeNull();     // equal to the configured minimum is not a conflict
+  });
+  test('TC-SALR-104 an equal minimum and maximum (fixed salary) is returned as a valid band', async () => {
+    synthetic({ job_title: 'Test Fixed', job_title_normalised: 'test fixed', band_min_mur: 25000.5, band_max_mur: 25000.5 });
+    const d = (await ask('Test Fixed')).body.data;
+    expect(d.availability).toBe('AVAILABLE'); expect(d.band.band_min_mur).toBe(25000.5); expect(d.band.band_max_mur).toBe(25000.5);
+  });
+  test('TC-SALR-105 band tables not installed: NOT_INSTALLED (200, no band) while enforcement is off', async () => {
+    db.failSettings = Object.assign(new Error("Table 'x.salary_bands' doesn't exist"), { tableFor: 'bands', original: { code: 'ER_NO_SUCH_TABLE' } });
+    const off = await ask('Test Clerk');
+    expect(off.status).toBe(200); expect(off.body.data).toEqual(expect.objectContaining({ availability: 'NOT_INSTALLED', band: null }));
+  });
+  test('TC-SALR-106 guidance is read-only: it writes no band, setting, audit entry or contract and leaves enforcement and policies as they were', async () => {
+    synthetic(); db.settings = settingsRow({ enforcement_from: null, ceiling_policy: 'HARD', unmapped_title_policy: 'BLOCK' });
+    const before = JSON.stringify(db.settings);
+    await ask('Test Clerk'); await ask('Unknown Title');
+    expect(models.SalaryBand.create).not.toHaveBeenCalled(); expect(models.SalaryPolicySetting.create).not.toHaveBeenCalled();
+    expect(db.contracts).toHaveLength(0); expect(JSON.stringify(db.settings)).toBe(before);
+    expect(createAuditLog).not.toHaveBeenCalled();
+    expect((await ask('Test Clerk')).body.data.enforcement).toEqual(expect.objectContaining({ active: false, ceiling_policy: 'HARD', unmapped_title_policy: 'BLOCK' }));
+  });
+  test('TC-SALR-107 the server still enforces the configured policy at the band boundaries whatever the slider offered', async () => {
+    synthetic({ job_title: 'Accountant', job_title_normalised: 'accountant', band_min_mur: 41080, band_max_mur: 86750 });
+    db.settings = settingsRow({ enforcement_from: ACTIVE, ceiling_policy: 'HARD' });
+    expect((await create({ salary_monthly: 41080 })).status).toBe(201);                         // minimum itself
+    expect((await create({ salary_monthly: 86750 })).status).toBe(201);                         // maximum itself
+    const below = await create({ salary_monthly: 41079.99 });
+    expect(below.status).toBe(400); expect(below.body.code).toBe('SALARY_BELOW_BAND_MINIMUM');
+    const above = await create({ salary_monthly: 86750.01 });
+    expect(above.status).toBe(400); expect(above.body.code).toBe('SALARY_ABOVE_BAND_MAXIMUM');
+    const cents = await create({ salary_monthly: 41080.005 });                                   // never rounded into range
+    expect(cents.status).toBe(400);
+  });
+  test('TC-SALR-108 a salary or title edit on an employee never creates or rewrites contracts (signed contracts and history are untouched)', async () => {
+    legacyProfile({ salary_monthly: 10000 });
+    synthetic({ job_title: 'Accountant', job_title_normalised: 'accountant', band_min_mur: 41080, band_max_mur: 86750 });
+    const res = await update({ job_title: 'Accountant', salary_monthly: 41080 });
+    expect(res.status).toBe(200);
+    expect(db.contracts).toHaveLength(0);
+    expect(models.Contract.create).not.toHaveBeenCalled();
+  });
+});

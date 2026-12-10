@@ -22,12 +22,13 @@
 //  - contract_end_date (conditional on Fixed-Term / Contract)
 // =============================================================================
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate }                   from 'react-router-dom'
 import AppShell                          from '@/components/shared/AppShell'
 import { createEmployee, getDepartments, getManagers } from '@/api/employeeApi'
 import { getCurrentConfig } from '@/api/systemConfigApi'
-import SalaryGuidance from '@/components/shared/SalaryGuidance'
+import SalaryRangeField from '@/components/shared/SalaryRangeField'
+import { createGuidanceDate } from '@/lib/salaryRange'
 import WorkSchedule from '@/components/shared/WorkSchedule'
 import useWorkSchedules from '@/hooks/useWorkSchedules'
 import { hoursOptions } from '@/lib/workSchedule'
@@ -256,6 +257,8 @@ export default function AddEmployeePage() {
   const [profileImagePreview, setProfileImagePreview] = useState('')       // data URL
   const [minSalary,          setMinSalary]          = useState(null)       // configured minimum (SystemConfig); the server stays the authority
   const [salaryWarnings,     setSalaryWarnings]     = useState([])
+  const [salaryBlocked,      setSalaryBlocked]      = useState(false)   // a different job title's salary band is still loading
+  const setSalaryDraft = useCallback((v) => setForm((prev) => ({ ...prev, salary_monthly: v })), [])
 
   useEffect(() => {
     getCurrentConfig().then((c) => setMinSalary(Number(c.min_salary_mur))).catch(() => setMinSalary(null))
@@ -377,6 +380,7 @@ export default function AddEmployeePage() {
   // ── Submit ─────────────────────────────────────────────────────────────────
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (salaryBlocked) return   // never submit a salary that belongs to the previous job title
     const errs = validate()
     if (Object.keys(errs).length) { setErrors(errs); return }
 
@@ -827,14 +831,15 @@ export default function AddEmployeePage() {
               error={errors.salary_monthly}
               hint={`${minSalary ? `Must be at least MUR ${minSalary.toLocaleString('en-MU')} (configured minimum salary). ` : ''}Used to determine leave entitlements.`}
             >
-              <input
-                type="number" min={minSalary || 0} step="0.01"
+              <SalaryRangeField
+                id="add-salary-monthly"
                 value={form.salary_monthly}
-                onChange={set('salary_monthly')}
-                placeholder="e.g. 25000"
-                className={INPUT_CLS}
+                setValue={setSalaryDraft}
+                jobTitle={form.job_title}
+                date={createGuidanceDate(form.start_date)}   // same rule as backend creation: max(today, start date)
+                onBlockingChange={setSalaryBlocked}
+                inputClassName={INPUT_CLS}
               />
-              <SalaryGuidance jobTitle={form.job_title} date={form.start_date} />
             </FIELD>
 
             {/* Spec s.2.3.1 — work location */}
@@ -1203,7 +1208,7 @@ export default function AddEmployeePage() {
           <div className="flex items-center gap-3">
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || salaryBlocked}
               className="inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60 transition hover:opacity-90"
               style={{ backgroundColor: '#1e3a5f' }}
             >

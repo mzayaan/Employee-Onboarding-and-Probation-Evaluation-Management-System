@@ -17,7 +17,9 @@ import { salaryToInput, salaryPayload } from '@/lib/salaryEdit'
 const mocks = vi.hoisted(() => ({
   role: 'HR_ADMIN',
   getEmployee: vi.fn(), updateEmployeeProfile: vi.fn(), getDepartments: vi.fn(), getManagers: vi.fn(),
+  getSalaryGuidance: vi.fn(),
 }))
+vi.mock('@/api/salaryBandApi', () => ({ getSalaryGuidance: (...a) => mocks.getSalaryGuidance(...a) }))
 
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { user_id: 2, role: mocks.role } }) }))
 vi.mock('@/components/shared/AppShell', () => ({ default: ({ children }) => <div>{children}</div> }))
@@ -66,6 +68,11 @@ beforeEach(() => {
   mocks.getEmployee.mockResolvedValue(employee())
   mocks.getDepartments.mockResolvedValue([]); mocks.getManagers.mockResolvedValue([])
   mocks.updateEmployeeProfile.mockResolvedValue({ success: true })
+  // No approved band for any title here: these tests are about the payload rules, not the slider.
+  mocks.getSalaryGuidance.mockResolvedValue({
+    configured_minimum: { value: 17745, effective_date: '2026-01-01' }, availability: 'NONE', minimum_conflict: null, band: null,
+    enforcement: { active: false, unmapped_title_policy: 'WARN', ceiling_policy: 'WARN' },
+  })
 })
 
 describe('lib/salaryEdit', () => {
@@ -120,6 +127,8 @@ describe('EmployeeDetailPage salary editing (HR)', () => {
 
     const title = await screen.findByLabelText(/^Job Title/)
     await u.clear(title); await u.type(title, 'Unmapped Job')
+    // Save waits for the new title's band lookup (nothing is submitted against a possibly obsolete salary)
+    await waitFor(() => expect(screen.getByRole('button', { name: /Save Changes/ }).disabled).toBe(false))
     await u.click(screen.getByRole('button', { name: /Save Changes/ }))
 
     // 1st submit: only the title changed, the stored salary is not re-sent, the server rejects it
