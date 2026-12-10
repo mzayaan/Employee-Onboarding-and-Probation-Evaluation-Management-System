@@ -48,7 +48,7 @@ const publicParticulars = (snap) => snap && ({
 const getSettings = async (req, res) => {
   try {
     const settings = await svc.loadSettings();
-    const missing = svc.settingsProblems(settings);
+    const unset = svc.unsetOptionalSettings(settings);
     return res.json({
       success: true,
       data: {
@@ -58,9 +58,10 @@ const getSettings = async (req, res) => {
         signatory_name: settings.signatory_name ?? null,
         signatory_title: settings.signatory_title ?? null,
         updated_at: settings.updated_at ?? null,
-        complete: missing.length === 0,
-        missing: missing.flatMap((m) => m.fields),
-        message: missing[0]?.message ?? null,
+        required: false,                       // these details never block eligibility, preview or issuance
+        complete: unset.length === 0,
+        missing: unset,
+        message: unset.length ? 'Optional: details not entered are left off the letter. Letters can be previewed and issued without them.' : null,
       },
     });
   } catch (err) { return fail(res, err, 'getSettings'); }

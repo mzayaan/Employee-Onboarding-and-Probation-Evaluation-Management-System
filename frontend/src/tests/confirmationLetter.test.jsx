@@ -180,11 +180,11 @@ describe('Employee MyConfirmationLetterPage', () => {
 describe('Company letter details page', () => {
   it('TC-CL-FE-030 explains what is missing, shows empty fields, and saves', async () => {
     api.getLetterSettings.mockResolvedValue({ legal_name: null, registered_address: null, registration_number: null, signatory_name: null, signatory_title: null,
-      complete: false, missing: ['legal_name'], message: 'Company letter details are incomplete: legal company name.' })
+      complete: false, required: false, missing: ['legal_name'], message: 'Optional: details not entered are left off the letter. Letters can be previewed and issued without them.' })
     api.saveLetterSettings.mockResolvedValue({ legal_name: 'Sample Test Company Ltd', registered_address: 'Addr', registration_number: null,
       signatory_name: 'A B', signatory_title: 'HR Head', complete: true, missing: [], message: null })
     render(<CompanyLetterSettingsPage />)
-    expect(await screen.findByRole('status')).toHaveTextContent(/legal company name/)
+    expect(await screen.findByRole('status')).toHaveTextContent(/optional.*left off the letter/i)
     expect(screen.getByLabelText(/legal company name/i)).toHaveValue('')
     await userEvent.type(screen.getByLabelText(/legal company name/i), 'Sample Test Company Ltd')
     await userEvent.type(screen.getByLabelText(/registered address/i), 'Addr')
@@ -193,6 +193,14 @@ describe('Company letter details page', () => {
     await userEvent.click(screen.getByRole('button', { name: /save details/i }))
     await waitFor(() => expect(api.saveLetterSettings).toHaveBeenCalledWith(expect.objectContaining({ legal_name: 'Sample Test Company Ltd', signatory_title: 'HR Head' })))
     expect(await screen.findByText(/Company letter details saved/)).toBeInTheDocument()
+  })
+  it('TC-CL-FE-031 the details are optional: no field is required and nothing says HR cannot issue without them', async () => {
+    api.getLetterSettings.mockResolvedValue({ legal_name: null, registered_address: null, registration_number: null, signatory_name: null, signatory_title: null,
+      complete: false, required: false, missing: ['legal_name'], message: 'Optional: details not entered are left off the letter. Letters can be previewed and issued without them.' })
+    render(<CompanyLetterSettingsPage />)
+    const note = await screen.findByRole('status')
+    expect(note).not.toHaveTextContent(/cannot issue|incomplete|required/i)
+    document.querySelectorAll('input, textarea').forEach((el) => expect(el).not.toBeRequired())
   })
 })
 

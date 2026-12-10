@@ -1,7 +1,8 @@
 // =============================================================================
 // src/pages/admin/CompanyLetterSettingsPage.jsx
 // System Administrator: legal company identity and authorised signatory printed on confirmation letters.
-// Nothing is pre-filled. Until the required fields are saved, HR cannot issue a letter.
+// Nothing is pre-filled and every field is optional: letters are previewed and issued without them, and any detail
+// left blank is simply left off the letter.
 // FR-15, FR-16, FR-18 | NFR-08 | Objectives 1 and 3
 // =============================================================================
 
@@ -10,11 +11,11 @@ import AppShell from '@/components/shared/AppShell'
 import { getLetterSettings, saveLetterSettings, readLetterError } from '@/api/confirmationLetterApi'
 
 const FIELDS = [
-  ['legal_name', 'Legal company name', true],
-  ['registered_address', 'Registered address', true],
+  ['legal_name', 'Legal company name (optional)', false],
+  ['registered_address', 'Registered address (optional)', false],
   ['registration_number', 'Registration number (optional)', false],
-  ['signatory_name', 'Authorised signatory name', true],
-  ['signatory_title', 'Authorised signatory title', true],
+  ['signatory_name', 'Authorised signatory name (optional)', false],
+  ['signatory_title', 'Authorised signatory title (optional)', false],
 ]
 
 export default function CompanyLetterSettingsPage() {
@@ -55,13 +56,13 @@ export default function CompanyLetterSettingsPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Company letter details</h1>
           <p className="mt-1 text-sm text-slate-500">
-            The legal company name, address and authorised signatory printed on employee confirmation letters.
+            Optional: the company name, address and authorised signatory printed on employee confirmation letters.
             Enter the details exactly as the company uses them. Letters already issued are never changed by later edits.
           </p>
         </div>
         {status && !status.complete && (
-          <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-            {status.message || 'Required details are missing.'} HR cannot issue confirmation letters until they are saved.
+          <div role="status" className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+            {status.message || 'These details are optional.'} Details left blank are left off the letter; nothing is filled in for you.
           </div>
         )}
         {msg.text && (

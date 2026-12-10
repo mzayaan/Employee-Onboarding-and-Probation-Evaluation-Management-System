@@ -334,18 +334,16 @@ describe('Ownership: HR retrieves any issued letter; an employee only their own'
 });
 
 describe('Missing or inconsistent required data blocks issuance with an actionable message', () => {
-  test('TC-CLI-040 incomplete company details block preview and issue, naming every missing field', async () => {
+  test('TC-CLI-040 (revised) incomplete company details no longer block preview or issue', async () => {
     db.settings = { setting_id: 1, legal_name: 'Sample Test Company Ltd', registered_address: null, signatory_name: '', signatory_title: null };
+    expect((await preview(12)).status).toBe(200);
     const res = await issue(12);
-    expect(res.status).toBe(422);
-    expect(res.body.code).toBe('LETTER_SETTINGS_INCOMPLETE');
-    expect(res.body.message).toMatch(/registered address, authorised signatory name, authorised signatory title/);
-    expect((await preview(12)).status).toBe(422);
-    expect(db.letters).toHaveLength(0);
+    expect(res.status).toBe(201);
+    expect(db.letters).toHaveLength(1);
   });
-  test('TC-CLI-041 no settings row at all blocks issuance', async () => {
+  test('TC-CLI-041 (revised) no settings row at all does not block issuance', async () => {
     db.settings = null;
-    expect((await issue(12)).body.code).toBe('LETTER_SETTINGS_INCOMPLETE');
+    expect((await issue(12)).status).toBe(201);
   });
   test('TC-CLI-042 no contract, unsigned contract and a missing salary are each reported', async () => {
     db.contracts = [];
@@ -480,7 +478,7 @@ describe('Repeated, concurrent and failed issuance', () => {
     expect(db.letters).toHaveLength(1);
   });
   test('TC-CLI-075 a blocked issuance rolls back its transaction and writes nothing', async () => {
-    db.settings = null;
+    db.contracts = [];                       // no signed contract: a real blocker (company settings are optional now)
     await issue(12);
     expect(db.txs[0].rollback).toHaveBeenCalled();
     expect(db.txs[0].commit).not.toHaveBeenCalled();
@@ -492,15 +490,15 @@ describe('Company letter details', () => {
     db.settings = null;
     const res = await request(app).get('/api/confirmation-letters/settings').set('Authorization', HR);
     expect(res.status).toBe(200);
-    expect(res.body.data).toMatchObject({ complete: false, legal_name: null, signatory_name: null });
-    expect(res.body.data.missing).toEqual(['legal_name', 'registered_address', 'signatory_name', 'signatory_title']);
+    expect(res.body.data).toMatchObject({ complete: false, required: false, legal_name: null, signatory_name: null });
+    expect(res.body.data.missing).toEqual(['legal_name', 'registered_address', 'registration_number', 'signatory_name', 'signatory_title']);
   });
   test('TC-CLI-081 only the System Administrator can save; it is audited', async () => {
     const body = { legal_name: ' New  Co  Ltd ', registered_address: '2 Sample Road', signatory_name: 'A Signatory', signatory_title: 'Director' };
     for (const auth of [HR, EMP, LM, DIR]) expect((await request(app).put('/api/confirmation-letters/settings').set('Authorization', auth).send(body)).status).toBe(403);
     const res = await request(app).put('/api/confirmation-letters/settings').set('Authorization', SA).send(body);
     expect(res.status).toBe(200);
-    expect(res.body.data).toMatchObject({ legal_name: 'New Co Ltd', complete: true });
+    expect(res.body.data).toMatchObject({ legal_name: 'New Co Ltd', required: false });
     expect(createAuditLog).toHaveBeenCalledWith(expect.objectContaining({ userId: 3, actionType: 'COMPANY_LETTER_SETTINGS_UPDATED' }));
   });
   test('TC-CLI-082 invalid input is rejected: unprintable characters, over-length text, empty body', async () => {
@@ -510,7 +508,7 @@ describe('Company letter details', () => {
     expect((await put({ legal_name: 42 })).status).toBe(400);
     expect((await put({})).status).toBe(400);
   });
-  test('TC-CLI-083 a cleared required field makes the settings incomplete again', async () => {
+  test('TC-CLI-083 a cleared detail is reported as unset (informational), still not required', async () => {
     const res = await request(app).put('/api/confirmation-letters/settings').set('Authorization', SA).send({ signatory_name: '' });
     expect(res.body.data.complete).toBe(false);
     expect(res.body.data.missing).toContain('signatory_name');
@@ -675,5 +673,56 @@ describe('Audit IP follows the G06 convention', () => {
     expect(createAuditLog).toHaveBeenLastCalledWith(expect.objectContaining({ ipAddress: 'unknown' }));
     await updateSettings({ ...forged, ip: '192.0.2.1' }, fakeRes());
     expect(createAuditLog).toHaveBeenLastCalledWith(expect.objectContaining({ ipAddress: '192.0.2.1' }));
+  });
+});
+
+// =============================================================================
+// Company identity and signatory are optional: they never block eligibility, preview or issuance.
+// Mocked verification (in-memory models); not live database or browser evidence.
+// =============================================================================
+describe('Optional company and signatory details (route level)', () => {
+  const EMPTY = [['no settings row', null], ['blank values', { setting_id: 1, legal_name: '', registered_address: ' ', registration_number: null, signatory_name: null, signatory_title: '' }]];
+  test.each(EMPTY)('TC-CLI-100 %s: eligibility, preview and issue succeed', async (_n, settings) => {
+    db.settings = settings;
+    const el = await eligibility(12);
+    expect(el.body.data.eligible).toBe(true);
+    expect((await preview(12)).status).toBe(200);
+    const res = await issue(12);
+    expect(res.status).toBe(201);
+    const snap = db.letters[0].snapshot_json;
+    expect(snap.company).toEqual({ legal_name: null, address: null, registration_number: null });
+    expect(snap.signatory).toEqual({ name: null, title: null });
+    expect(db.txs[db.txs.length - 1].commit).toHaveBeenCalled();
+  });
+  test('TC-CLI-101 the issued letter without details is still owner-only and free of confidential content', async () => {
+    db.settings = null;
+    expect((await issue(12)).status).toBe(201);
+    const own = await download(db.letters[0].letter_id, EMP);
+    expect(own.status).toBe(200);
+    const text = JSON.stringify(db.letters[0].snapshot_json);
+    SENTINELS.forEach((s) => expect(text).not.toContain(s));
+    expect((await download(db.letters[0].letter_id, EMP2)).status).toBeGreaterThanOrEqual(403);
+    expect((await download(db.letters[0].letter_id, LM)).status).toBe(403);
+  });
+  test('TC-CLI-102 partially populated settings issue cleanly', async () => {
+    db.settings = { setting_id: 1, legal_name: 'Sample Test Company Ltd', registered_address: null, signatory_name: 'Sample Signatory', signatory_title: null };
+    expect((await issue(12)).status).toBe(201);
+    expect(db.letters[0].snapshot_json.company.legal_name).toBe('Sample Test Company Ltd');
+    expect(db.letters[0].snapshot_json.company.address).toBeNull();
+    expect(db.letters[0].snapshot_json.signatory).toEqual({ name: 'Sample Signatory', title: null });
+  });
+  test('TC-CLI-103 empty settings do not weaken real eligibility: a missing recommendation and a replayed preview token are still refused', async () => {
+    db.settings = null;
+    delete db.recs[12];
+    expect((await issue(12)).status).toBe(404);
+    expect(db.letters).toHaveLength(0);
+  });
+  test('TC-CLI-104 the settings endpoint reports the details as optional and never as a blocker', async () => {
+    db.settings = null;
+    const res = await request(app).get('/api/confirmation-letters/settings').set('Authorization', HR);
+    expect(res.status).toBe(200);
+    expect(res.body.data.required).toBe(false);
+    expect(res.body.data.message).toMatch(/optional/i);
+    expect(res.body.data.message).not.toMatch(/incomplete|before issuing|cannot issue/i);
   });
 });

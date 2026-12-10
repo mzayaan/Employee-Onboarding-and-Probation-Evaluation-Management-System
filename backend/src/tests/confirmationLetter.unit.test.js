@@ -189,16 +189,14 @@ describe('Terms: contract term, salary and schedule', () => {
 });
 
 describe('Company identity and signatory configuration', () => {
-  test('TC-CL-040 every missing required field is named in one actionable message', () => {
+  test('TC-CL-040 (revised) incomplete company details are not a blocker: no message names them as missing', () => {
     const ev = evalOf({ settings: { legal_name: 'X Ltd', registered_address: '', signatory_name: null, signatory_title: ' ' } });
-    const problem = ev.blocking.find((b) => b.code === 'LETTER_SETTINGS_INCOMPLETE');
-    expect(problem.fields).toEqual(['registered_address', 'signatory_name', 'signatory_title']);
-    expect(problem.message).toMatch(/registered address, authorised signatory name, authorised signatory title/);
-    expect(problem.message).toMatch(/System Administrator/);
+    expect(ev.blocking).toEqual([]);
+    expect(svc.unsetOptionalSettings({ legal_name: 'X Ltd' })).toEqual(['registered_address', 'registration_number', 'signatory_name', 'signatory_title']);
   });
-  test('TC-CL-041 no settings row at all blocks with all four required fields', () => {
-    const ev = evalOf({ settings: {} });
-    expect(ev.blocking.find((b) => b.code === 'LETTER_SETTINGS_INCOMPLETE').fields).toHaveLength(4);
+  test('TC-CL-041 (revised) no settings row at all does not block', () => {
+    expect(evalOf({ settings: {} }).blocking).toEqual([]);
+    expect(svc.REQUIRED_SETTINGS).toHaveLength(0);
   });
   test('TC-CL-042 the registration number is optional', () => {
     expect(evalOf({}).blocking).toEqual([]);
@@ -399,5 +397,84 @@ describe('Preview token', () => {
     expect(svc.tokensMatch('zz', 'zz')).toBe(false);
     expect(svc.tokensMatch(undefined, a)).toBe(false);
     expect(svc.tokensMatch(a, a.slice(1))).toBe(false);
+  });
+});
+
+// =============================================================================
+// Company identity and signatory details are OPTIONAL (correction: removed from scope).
+// Absent details are omitted, never invented; present details render as before.
+// =============================================================================
+describe('Optional company identity and signatory', () => {
+  const EMPTY_SETTINGS = [{}, null, { legal_name: '', registered_address: ' ', registration_number: null, signatory_name: null, signatory_title: '  ' }];
+  test.each(EMPTY_SETTINGS.map((s, i) => [i, s]))('TC-CL-090 empty settings #%s do not block an otherwise eligible letter', (_i, settings) => {
+    expect(evalOf({ settings }).blocking).toEqual([]);
+    expect(svc.settingsProblems(settings)).toEqual([]);
+  });
+  test('TC-CL-091 genuinely ineligible recommendations are still rejected when settings are empty', () => {
+    expect(svc.assertGate(ctx({ settings: {}, rec: { approval_status: 'PENDING_DIRECTOR', director_id: null, director_decision_at: null } }))).not.toBeNull();
+    expect(svc.assertGate(ctx({ settings: {}, rec: { recommendation_type: 'EXTEND' } }))).toMatchObject({ status: 409, code: 'NOT_APPROVED_CONFIRM' });
+    expect(codes(evalOf({ settings: {}, contract: null }).blocking)).toContain('CONTRACT_REQUIRED');
+  });
+  test('TC-CL-092 the snapshot stores absent details as null, never as placeholders', () => {
+    const snap = snapshotOf({ settings: {} });
+    expect(snap.company).toEqual({ legal_name: null, address: null, registration_number: null });
+    expect(snap.signatory).toEqual({ name: null, title: null });
+    expect(JSON.stringify(snap)).not.toMatch(/undefined|\[|placeholder|Company Name/i);
+  });
+  test('TC-CL-093 without a company name the wording is neutral and complete', () => {
+    const c = pdf.letterContent(snapshotOf({ settings: {} }));
+    expect(c.intro).toBe('We are pleased to confirm that, following the completion of your probation period, your employment as Software Engineer in the Engineering department is confirmed with effect from 9 December 2026.');
+    expect(c.intro).not.toMatch(/employment with\s|\s\.|undefined|null/);
+    expect(c.signOff).toBe('');
+    expect(c.signatory).toEqual({ name: '', title: '', company: '' });
+  });
+  test('TC-CL-094 rendering without any company or signatory details: no letterhead, no blank sign-off, sound layout', async () => {
+    const { text, boxes, buf } = await render(snapshotOf({ settings: {} }));
+    const flat = text.replace(/\s+/g, ' ');
+    expect(flat).toContain('CONFIRMATION OF EMPLOYMENT');
+    expect(flat).toContain('your employment as Software Engineer in the Engineering department is confirmed');
+    expect(flat).toContain('Rs 45,000.00 (MUR) per month');
+    expect(flat).not.toMatch(/Registration no\.|Yours sincerely|undefined|null|\[\]|Sample Test Company/);
+    expect(flat).toMatch(/Ref (CL|[A-Z0-9-]+)/);
+    expect(flat).toContain('Page 1 of 1');
+    FORBIDDEN.forEach((re) => expect(text).not.toMatch(re));
+    expectLayoutSound(boxes, pageCount(buf));
+    expect(boxes.some((b) => b.kind === 'signoff')).toBe(true);        // the closing sentence is still drawn
+  });
+  test('TC-CL-095 a preview without details is still clearly a draft with a clean footer', async () => {
+    const snap = { ...snapshotOf({ settings: {} }), reference_no: null, issued_at: null, issued_date: null };
+    const { text, boxes, buf } = await render(snap, { preview: true });
+    expect(text).toContain('PREVIEW - NOT ISSUED');
+    expect(text).toContain('Preview, not issued');
+    expectLayoutSound(boxes, pageCount(buf));
+  });
+  test('TC-CL-096 partially populated settings print only what exists, with clean wording', async () => {
+    const only = async (settings) => { const snap = snapshotOf({ settings }); return { c: pdf.letterContent(snap), ...(await render(snap)) }; };
+    const name = await only({ legal_name: 'Sample Test Company Ltd' });
+    expect(name.c.intro).toContain('your employment with Sample Test Company Ltd as Software Engineer');
+    expect(name.text).not.toMatch(/Registration no\.|Yours sincerely/);
+    expectLayoutSound(name.boxes, pageCount(name.buf));
+    const addr = await only({ registered_address: '1 Example Street, Port Louis, Mauritius' });
+    expect(addr.text).toContain('1 Example Street');
+    expect(addr.c.intro).toContain('your employment as Software Engineer');
+    const reg = await only({ registration_number: 'C12345678' });
+    expect(reg.text.replace(/\s+/g, ' ')).toContain('Registration no. C12345678');
+    const sigName = await only({ signatory_name: 'Sample Signatory' });
+    expect(sigName.text).toContain('Yours sincerely,'); expect(sigName.text).toContain('Sample Signatory');
+    expect(sigName.text).not.toMatch(/null|undefined/);
+    const sigTitle = await only({ signatory_title: 'Head of Human Resources' });
+    expect(sigTitle.text).toContain('Head of Human Resources');
+    const both = await only({ legal_name: 'Sample Test Company Ltd', signatory_name: 'Sample Signatory', signatory_title: 'Head of Human Resources' });
+    expect(both.text.replace(/\s+/g, ' ')).toMatch(/Sample Signatory Head of Human Resources Sample Test Company Ltd/);
+    [name, addr, reg, sigName, sigTitle, both].forEach((r) => expectLayoutSound(r.boxes, pageCount(r.buf)));
+  });
+  test('TC-CL-097 an issued snapshot that already holds company and signatory details renders exactly as before', async () => {
+    const legacy = snapshotOf({});     // built with full settings: the pre-existing content
+    const { text } = await render(legacy);
+    const flat = text.replace(/\s+/g, ' ');
+    expect(flat).toContain('Sample Test Company Ltd');
+    expect(flat).toContain('1 Example Street, Port Louis, Mauritius');
+    expect(flat).toContain('your employment with Sample Test Company Ltd as Software Engineer in the Engineering department');
+    expect(flat).toContain('Yours sincerely,'); expect(flat).toContain('Sample Signatory'); expect(flat).toContain('Head of Human Resources');
   });
 });

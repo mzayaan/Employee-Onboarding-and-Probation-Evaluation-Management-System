@@ -62,11 +62,15 @@ const longDate = (iso) => {
 };
 const formatMur = (n) => `Rs ${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (MUR) per month`;
 
-const REQUIRED_SETTINGS = Object.freeze([
-  ['legal_name', 'legal company name'],
+// Company identity and authorised-signatory details are OPTIONAL. Nothing is required for eligibility, preview or
+// issuance; whatever is present is printed and whatever is absent is omitted. Nothing is ever invented.
+const REQUIRED_SETTINGS = Object.freeze([]);
+const OPTIONAL_SETTINGS = Object.freeze([
+  ['legal_name', 'company name'],
   ['registered_address', 'registered address'],
-  ['signatory_name', 'authorised signatory name'],
-  ['signatory_title', 'authorised signatory title'],
+  ['registration_number', 'registration number'],
+  ['signatory_name', 'signatory name'],
+  ['signatory_title', 'signatory title'],
 ]);
 
 const EMPLOYMENT_TERM = Object.freeze({ Permanent: 'OPEN_ENDED', 'Fixed-Term / Contract': 'FIXED_TERM' });
@@ -119,15 +123,15 @@ const tokensMatch = (a, b) => {
 };
 
 // ─── Settings ───────────────────────────────────────────────────────────────────────────────
-/** Missing required letter settings, each with an actionable message. */
+/** Required letter settings that are missing. There are none: company details are optional. Kept so callers need not change. */
 function settingsProblems(settings) {
-  const missing = REQUIRED_SETTINGS.filter(([key]) => isBlank(settings?.[key])).map(([, label]) => label);
-  if (!missing.length) return [];
-  return [{
-    code: 'LETTER_SETTINGS_INCOMPLETE',
-    fields: REQUIRED_SETTINGS.filter(([key]) => isBlank(settings?.[key])).map(([key]) => key),
-    message: `Company letter details are incomplete: ${missing.join(', ')}. Ask a System Administrator to enter them under Company letter details before issuing.`,
-  }];
+  const missing = REQUIRED_SETTINGS.filter(([key]) => isBlank(settings?.[key]));
+  return missing.length ? [{ code: 'LETTER_SETTINGS_INCOMPLETE', fields: missing.map(([key]) => key), message: 'Required letter details are missing.' }] : [];
+}
+
+/** Optional details that have not been entered (informational only; never a blocker). */
+function unsetOptionalSettings(settings) {
+  return OPTIONAL_SETTINGS.filter(([key]) => isBlank(settings?.[key])).map(([key]) => key);
 }
 
 // ─── Pure evaluation ────────────────────────────────────────────────────────────────────────
@@ -241,7 +245,8 @@ function evaluate({ rec, period, profile, user, department, contract, settings }
 }
 
 /** Build the allowlisted snapshot. Only called when evaluate() found no blocking problem. */
-function buildSnapshot({ rec, period, profile, user, contract, settings, evaluation, issuer = null, issuedAt = null }) {
+function buildSnapshot({ rec, period, profile, user, contract, settings: rawSettings, evaluation, issuer = null, issuedAt = null }) {
+  const settings = rawSettings || {};
   const p = evaluation.particulars;
   const sched = p.schedule;
   const brk = sched.breaks[0];
@@ -254,8 +259,8 @@ function buildSnapshot({ rec, period, profile, user, contract, settings, evaluat
     issued_at: issuedAt ? new Date(issuedAt).toISOString() : null,
     issued_date: issuedAt ? mauritiusDate(issuedAt) : null,
     company: {
-      legal_name: squash(settings.legal_name),
-      address: squash(settings.registered_address),
+      legal_name: squash(settings.legal_name) || null,
+      address: squash(settings.registered_address) || null,
       registration_number: squash(settings.registration_number) || null,
     },
     employee: { name: p.name, identifier: String(profile.profile_id) },
@@ -274,7 +279,7 @@ function buildSnapshot({ rec, period, profile, user, contract, settings, evaluat
       break: brk ? `${brk.minutes} min unpaid ${brk.label} (${brk.start}-${brk.end})` : null,
       summary: describeSchedule(sched.weekly_hours),
     },
-    signatory: { name: squash(settings.signatory_name), title: squash(settings.signatory_title) },
+    signatory: { name: squash(settings.signatory_name) || null, title: squash(settings.signatory_title) || null },
     source: {
       rec_id: rec.rec_id,
       period_id: period.period_id,
@@ -431,7 +436,7 @@ module.exports = {
   MAURITIUS_TZ, REQUIRED_SETTINGS,
   mauritiusDate, longDate, formatMur, referenceFor,
   canonicalJson, hashSnapshot, verifySnapshot, parseSnapshot,
-  settingsProblems, assertGate, evaluate, buildSnapshot, printableProblems,
+  settingsProblems, unsetOptionalSettings, OPTIONAL_SETTINGS, assertGate, evaluate, buildSnapshot, printableProblems,
   isMissingTable, guardTables, LetterTablesNotInstalledError, TABLES_MESSAGE,
   previewFingerprint, previewToken, tokensMatch,
   loadSettings, loadContext, prepare, issue, summariseLetter,

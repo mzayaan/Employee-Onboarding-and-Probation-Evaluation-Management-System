@@ -82,9 +82,12 @@ function letterContent(snapshot) {
     ['Basic monthly salary', clean(s.salary_text)],
     ['Working schedule', clean(sched.summary)],
   ];
+  const companyName = clean(company.legal_name);
+  const hasSignatory = !!(clean(signatory.name) || clean(signatory.title));
+  // Without a company name the sentence reads "your employment as <title>"; nothing is invented to fill the gap.
   const intro =
-    `We are pleased to confirm that, following the completion of your probation period, your employment with ` +
-    `${clean(company.legal_name)} as ${jobTitle}${dept ? ` in the ${dept} department` : ''} is confirmed with effect from ` +
+    `We are pleased to confirm that, following the completion of your probation period, your employment ` +
+    `${companyName ? `with ${companyName} ` : ''}as ${jobTitle}${dept ? ` in the ${dept} department` : ''} is confirmed with effect from ` +
     `${longDate(s.confirmation_date)}.`;
   return {
     company: {
@@ -101,8 +104,8 @@ function letterContent(snapshot) {
     lead: 'The particulars of your employment are set out below.',
     rows,
     closing: 'Your other terms and conditions of employment are as set out in your signed contract of employment.',
-    signOff: 'Yours sincerely,',
-    signatory: { name: clean(signatory.name), title: clean(signatory.title), company: clean(company.legal_name) },
+    signOff: hasSignatory ? 'Yours sincerely,' : '',
+    signatory: { name: clean(signatory.name), title: clean(signatory.title), company: hasSignatory ? companyName : '' },
   };
 }
 
@@ -134,7 +137,7 @@ function renderConfirmationLetter(snapshot, { preview = false, onLayout = null }
         bufferPages: true,
         info: {
           Title: `${c.subject}${c.reference ? ` ${c.reference}` : ''}`,
-          Author: c.company.name,
+          ...(c.company.name ? { Author: c.company.name } : {}),
           Subject: c.subject,
           CreationDate: Number.isNaN(created.getTime()) ? new Date() : created,
         },
@@ -163,12 +166,15 @@ function renderConfirmationLetter(snapshot, { preview = false, onLayout = null }
       };
 
       // ── Letterhead: legal name and address from settings, never hard-coded ──────────────────
-      text(c.company.name, { font: BOLD, size: 15 });
-      if (c.company.address) text(c.company.address, { size: 9.5, color: MUTED });
-      if (c.company.registration) text(`Registration no. ${c.company.registration}`, { size: 9.5, color: MUTED });
-      doc.moveDown(0.4);
-      doc.moveTo(M.left, doc.y).lineTo(M.left + CONTENT_W, doc.y).lineWidth(0.7).strokeColor(RULE).stroke();
-      doc.y += 14;
+      // Every line is optional: with no company details at all there is no letterhead and no rule.
+      if (c.company.name || c.company.address || c.company.registration) {
+        if (c.company.name) text(c.company.name, { font: BOLD, size: 15 });
+        if (c.company.address) text(c.company.address, { size: 9.5, color: MUTED });
+        if (c.company.registration) text(`Registration no. ${c.company.registration}`, { size: 9.5, color: MUTED });
+        doc.moveDown(0.4);
+        doc.moveTo(M.left, doc.y).lineTo(M.left + CONTENT_W, doc.y).lineWidth(0.7).strokeColor(RULE).stroke();
+        doc.y += 14;
+      }
 
       if (preview) {
         text('PREVIEW - NOT ISSUED. This draft has no reference number and is not available to the employee.',
@@ -202,18 +208,21 @@ function renderConfirmationLetter(snapshot, { preview = false, onLayout = null }
 
       // ── Closing and sign-off: kept together on one page ─────────────────────────────────
       const closingH = height(c.closing, CONTENT_W);
+      const signed = !!c.signOff;
       const blockH = closingH + 10
-        + height(c.signOff, CONTENT_W) + 46            // blank space left for the authorised signatory
-        + height(c.signatory.name, CONTENT_W, BOLD)
-        + height(c.signatory.title, CONTENT_W)
-        + height(c.signatory.company, CONTENT_W);
+        + (signed ? height(c.signOff, CONTENT_W) + 46 : 0)            // blank space left for the authorised signatory
+        + (c.signatory.name ? height(c.signatory.name, CONTENT_W, BOLD) : 0)
+        + (c.signatory.title ? height(c.signatory.title, CONTENT_W) : 0)
+        + (c.signatory.company ? height(c.signatory.company, CONTENT_W) : 0);
       ensure(blockH);
-      text(c.closing, { gap: 10, kindOf: 'signoff' });
-      text(c.signOff, { kindOf: 'signoff' });
-      doc.y += 46;
-      text(c.signatory.name, { font: BOLD, kindOf: 'signoff' });
-      text(c.signatory.title, { kindOf: 'signoff' });
-      text(c.signatory.company, { kindOf: 'signoff' });
+      text(c.closing, { gap: signed ? 10 : 0, kindOf: 'signoff' });
+      if (signed) {
+        text(c.signOff, { kindOf: 'signoff' });
+        doc.y += 46;
+        if (c.signatory.name) text(c.signatory.name, { font: BOLD, kindOf: 'signoff' });
+        if (c.signatory.title) text(c.signatory.title, { kindOf: 'signoff' });
+        if (c.signatory.company) text(c.signatory.company, { kindOf: 'signoff' });
+      }
 
       // ── Footer + preview watermark on every page (drawn into the reserved zone) ─────────
       const range = doc.bufferedPageRange();
