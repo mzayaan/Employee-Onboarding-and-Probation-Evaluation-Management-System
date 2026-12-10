@@ -169,6 +169,10 @@ const LM = token(6, 'LINE_MANAGER');
 
 const day = (offset = 0) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
 const TODAY = day(0);
+// Employee creation checks the probation start date against Mauritius today (UTC+4); salary validation
+// uses the UTC date. Fixtures for a start_date of "today" must therefore use the Mauritius date, which
+// is one day ahead of UTC between 20:00 and 24:00 UTC.
+const mauritiusDay = (offset = 0) => new Date(Date.now() + 4 * 3600000 + offset * 86400000).toISOString().slice(0, 10);
 const ACTIVE = '2000-01-01';    // enforcement already reached
 const FUTURE = '2999-01-01';    // enforcement not reached
 
@@ -303,8 +307,34 @@ describe('Employee creation: POST /api/employees (salary optional)', () => {
     // start_date on the enforcement date: bands apply
     const on = await create({ start_date: '2999-01-01', salary_monthly: 20000 });
     expect(on.status).toBe(400); expect(on.body.code).toBe('SALARY_BELOW_BAND_MINIMUM');
-    // a start_date of today is not in the future, so today is the reference date (before 2999)
-    expect((await create({ start_date: TODAY, salary_monthly: 20000 })).status).toBe(201);
+    // a start_date of today (Mauritius, as the creation start-date guard defines it) is not in the future,
+    // so today is the reference date (before 2999) and the not-yet-active bands do not apply
+    expect((await create({ start_date: mauritiusDay(), salary_monthly: 20000 })).status).toBe(201);
+  });
+  describe('TC-SALR-020 frozen clock around 20:00 UTC (Mauritius midnight)', () => {
+    const freeze = (iso) => jest.useFakeTimers({ now: new Date(iso), doNotFake: ['nextTick', 'setImmediate', 'clearImmediate', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'queueMicrotask', 'hrtime', 'performance'] });
+    afterEach(() => jest.useRealTimers());
+    const arrange = () => { db.settings = settingsRow({ enforcement_from: '2999-01-01' }); addBand({ effective_from: '2026-01-01' }); };
+
+    test('TC-SALR-020a 19:59:59Z (still 10 Dec in Mauritius): a start_date of 2026-12-10 is accepted and bands are not yet active', async () => {
+      freeze('2026-12-10T19:59:59Z'); arrange();
+      expect((await create({ start_date: '2026-12-10', salary_monthly: 20000 })).status).toBe(201);
+    });
+    test('TC-SALR-020b 20:00:00Z (11 Dec in Mauritius): the UTC date is rejected by the production start-date guard, 2026-12-11 is accepted', async () => {
+      freeze('2026-12-10T20:00:00Z'); arrange();
+      const old = await create({ start_date: '2026-12-10', salary_monthly: 20000 });
+      expect(old.status).toBe(400);
+      expect(old.body.message).toMatch(/Probation start date must be today or a future date/);   // the guard, not a salary code
+      expect(old.body.code).toBeUndefined();
+      expect((await create({ start_date: '2026-12-11', salary_monthly: 20000 })).status).toBe(201);
+    });
+    test('TC-SALR-020c 20:33Z (the reproduced failure time): the Mauritius-date fixture is accepted and the activation boundary still holds', async () => {
+      freeze('2026-12-10T20:33:00Z'); arrange();
+      expect(mauritiusDay()).toBe('2026-12-11');
+      expect((await create({ start_date: mauritiusDay(), salary_monthly: 20000 })).status).toBe(201);
+      const on = await create({ start_date: '2999-01-01', salary_monthly: 20000 });
+      expect(on.status).toBe(400); expect(on.body.code).toBe('SALARY_BELOW_BAND_MINIMUM');
+    });
   });
   test('TC-SALR-021 effective-date versioning: the band in force on the reference date is used', async () => {
     db.settings = settingsRow({ enforcement_from: ACTIVE });

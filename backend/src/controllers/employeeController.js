@@ -9,10 +9,11 @@
 const bcrypt    = require('bcrypt');
 const { Readable } = require('stream');
 const cloudinaryPkg = require('cloudinary').v2;
-const { sequelize, User, EmployeeProfile, Department, ProbationPeriod, EvaluationCheckpoint, LeaveBalance, OnboardingDocument, TaskAssignment, DocumentType } = require('../models');
+const { sequelize, User, EmployeeProfile, Department, ProbationPeriod, EvaluationCheckpoint, LeaveBalance, OnboardingDocument, TaskAssignment, DocumentType, Contract } = require('../models');
 const { Op, Transaction } = require('sequelize');
 const salaryService = require('../services/salaryBandService');
 const workSchedulePolicy = require('../config/workSchedulePolicy');
+const { EMPLOYMENT_TYPES, WORK_SCHEDULE_TYPES } = require('../config/employmentClassification');
 
 const WEEKLY_HOURS_UNSUPPORTED = {
   success: false,
@@ -869,6 +870,9 @@ const updateEmployeeProfile = async (req, res) => {
       nationality,
       salary_monthly,
       weekly_working_hours,
+      employment_type,
+      work_schedule_type,
+      work_location,
       // employment_status is intentionally excluded: it may only be changed by the
       // Director-approval workflow (approveRecommendation in directorController).
       // Accepting it here would allow HR to bypass the approval chain (G03-FIX).
@@ -948,6 +952,67 @@ const updateEmployeeProfile = async (req, res) => {
       }
     }
 
+    // employment_type / work_schedule_type / work_location: undefined leaves the stored value alone, blank clears it,
+    // anything else must be a value the model supports. Unsupported values are rejected, never ignored.
+    const blankOrNull = (v) => v === null || (typeof v === 'string' && v.trim() === '');
+    const enumValues = (field) => (field === 'employment_type' ? EMPLOYMENT_TYPES : WORK_SCHEDULE_TYPES);
+    const rejectEnum = async (field, label, allowed) => {
+      await closeTx('rollback');
+      return res.status(400).json({
+        success: false,
+        code: 'UNSUPPORTED_VALUE',
+        field,
+        message: `${label} must be one of: ${allowed.join(', ')}.`,
+      });
+    };
+    let nextEmploymentType, nextScheduleType, nextWorkLocation;
+    // An unchanged stored value (even a legacy one) is accepted so unrelated edits still save.
+    if (employment_type !== undefined && employment_type !== profile.employment_type) {
+      if (blankOrNull(employment_type)) nextEmploymentType = null;
+      else {
+        const allowed = enumValues('employment_type');
+        if (!allowed.includes(employment_type)) return rejectEnum('employment_type', 'Employment type', allowed);
+        nextEmploymentType = employment_type;
+      }
+      // Signed-contract consistency: a signed FIXED_TERM or PERMANENT contract fixes the category.
+      if (nextEmploymentType !== undefined && nextEmploymentType !== profile.employment_type && Contract?.findOne) {
+        const signed = await Contract.findOne({
+          where: { profile_id: id, signed_at: { [Op.ne]: null } },
+          order: [['signed_at', 'DESC']],
+          ...(tx ? { transaction: tx } : {}),
+        });
+        // The signed contract's actual term decides: a real end date or a FIXED_TERM type means
+        // fixed-term whatever the contract_type label says; a PERMANENT contract means Permanent.
+        const hasEndDate = !!signed?.contract_end_date;
+        const required = (signed?.contract_type === 'FIXED_TERM' || hasEndDate) ? 'Fixed-Term / Contract'
+          : signed?.contract_type === 'PERMANENT' ? 'Permanent' : null;
+        if (required && nextEmploymentType !== required) {
+          await closeTx('rollback');
+          const why = hasEndDate ? `ends on ${String(signed.contract_end_date).slice(0, 10)} (fixed-term)` : (signed.contract_type === 'FIXED_TERM' ? 'is fixed-term' : 'is permanent');
+          return res.status(409).json({
+            success: false,
+            code: 'EMPLOYMENT_TYPE_CONTRACT_CONFLICT',
+            message: `The signed contract ${why}, so employment type must remain "${required}". The contract is not changed.`,
+          });
+        }
+      }
+    }
+    if (work_schedule_type !== undefined && work_schedule_type !== profile.work_schedule_type) {
+      if (blankOrNull(work_schedule_type)) nextScheduleType = null;
+      else {
+        const allowed = enumValues('work_schedule_type');
+        if (!allowed.includes(work_schedule_type)) return rejectEnum('work_schedule_type', 'Work schedule type', allowed);
+        nextScheduleType = work_schedule_type;
+      }
+    }
+    if (work_location !== undefined) {
+      if (blankOrNull(work_location)) nextWorkLocation = null;
+      else if (typeof work_location !== 'string' || work_location.trim().length > 150) {
+        await closeTx('rollback');
+        return res.status(400).json({ success: false, code: 'UNSUPPORTED_VALUE', field: 'work_location', message: 'Work location must be text of at most 150 characters.' });
+      } else nextWorkLocation = work_location.trim();
+    }
+
     // Use explicit undefined checks so that intentional null values (e.g.
     // unsetting a manager) are preserved instead of falling back to the
     // existing value. The ?? operator would swallow null and prevent clearing.
@@ -964,6 +1029,9 @@ const updateEmployeeProfile = async (req, res) => {
       nationality:        nationality       !== undefined ? nationality?.trim()      : profile.nationality,
       salary_monthly:     salary_monthly    !== undefined ? salary_monthly           : profile.salary_monthly,
       ...(nextWeeklyHours !== undefined ? { weekly_working_hours: nextWeeklyHours } : {}),
+      ...(nextEmploymentType !== undefined ? { employment_type: nextEmploymentType } : {}),
+      ...(nextScheduleType !== undefined ? { work_schedule_type: nextScheduleType } : {}),
+      ...(nextWorkLocation !== undefined ? { work_location: nextWorkLocation } : {}),
       updated_at:         new Date(),
     };
     await (tx ? profile.update(profilePatch, { transaction: tx }) : profile.update(profilePatch));

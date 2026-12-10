@@ -1232,6 +1232,12 @@ const approveRecommendation = async (req, res) => {
           profileUpdate,
           { where: { profile_id: rec.probationPeriod.profile_id }, transaction: t }
         );
+        // evaluation_status is the field the HR page displays; its ENUM carries the same three outcomes.
+        // Written in the same transaction (separate statement keeps the employment_status update unchanged).
+        await EmployeeProfile.update(
+          { evaluation_status: newEmploymentStatus },
+          { where: { profile_id: rec.probationPeriod.profile_id }, transaction: t }
+        );
       }
     }
 

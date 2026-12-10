@@ -23,6 +23,7 @@ import WorkSchedule from '@/components/shared/WorkSchedule'
 import useWorkSchedules from '@/hooks/useWorkSchedules'
 import { hoursOptions, hoursToNumber } from '@/lib/workSchedule'
 import { weeklyHoursToInput, weeklyHoursPayload } from '@/lib/weeklyHoursEdit'
+import { classificationPayload } from '@/lib/textFieldEdit'
 import { describeSalaryWarnings } from '@/utils/salaryWarnings'
 import { salaryToInput, salaryPayload } from '@/lib/salaryEdit'
 import { getLeaveBalanceByProfile } from '@/api/leaveBalanceApi'
@@ -792,6 +793,10 @@ function LeaveBalanceSection({ profileId }) {
 
 // Edit-form draft built from an employee record. Used when the page loads, every time editing starts,
 // when editing is cancelled and after a successful save + refetch, so the draft never outlives the record it was built from.
+// Must match the EmployeeProfile model ENUMs (backend/src/models/EmployeeProfile.js) and the Add Employee form.
+const EMPLOYMENT_TYPE_OPTIONS = ['Permanent', 'Fixed-Term / Contract', 'Temporary / Agency', 'Casual', 'Independent Contractor / Consultant']
+const WORK_SCHEDULE_TYPE_OPTIONS = ['Full-Time', 'Part-Time']
+
 const formFromEmployee = (emp) => ({
       // Employment & Role
       job_title:              emp.job_title              ?? '',
@@ -927,9 +932,11 @@ export default function EmployeeDetailPage() {
     try {
       // salary_monthly is sent only when it changed (number) or was emptied (null); see lib/salaryEdit.js
       // weekly_working_hours follows the same rule (lib/weeklyHoursEdit.js): omitted unless deliberately changed or cleared
-      const { salary_monthly: salaryInput, weekly_working_hours: hoursInput, ...rest } = form
+      // employment_type / work_schedule_type / work_location follow the same rule (lib/textFieldEdit.js)
+      const { salary_monthly: salaryInput, weekly_working_hours: hoursInput, employment_type: _t, work_schedule_type: _s, work_location: _l, ...rest } = form
       const payload = {
         ...rest,
+        ...classificationPayload(form, employee),
         ...salaryPayload(salaryInput, employee?.salary_monthly),
         ...weeklyHoursPayload(hoursInput, employee?.weekly_working_hours),
         department_id:        form.department_id        ? Number(form.department_id)        : null,
@@ -1302,10 +1309,10 @@ export default function EmployeeDetailPage() {
               <select id="edit-employment-type" value={form.employment_type} onChange={set('employment_type')}
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                 <option value="">— None —</option>
-                <option value="FULL_TIME">Full Time</option>
-                <option value="PART_TIME">Part Time</option>
-                <option value="CONTRACT">Contract</option>
-                <option value="INTERN">Intern</option>
+                {EMPLOYMENT_TYPE_OPTIONS.map((v) => (<option key={v} value={v}>{v}</option>))}
+                {form.employment_type && !EMPLOYMENT_TYPE_OPTIONS.includes(form.employment_type) && (
+                  <option value={form.employment_type}>{String(form.employment_type).replace(/_/g, ' ')} (existing value, not selectable)</option>
+                )}
               </select>
             </div>
             <div>
@@ -1313,10 +1320,10 @@ export default function EmployeeDetailPage() {
               <select id="edit-work-schedule" value={form.work_schedule_type} onChange={set('work_schedule_type')}
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                 <option value="">— None —</option>
-                <option value="STANDARD">Standard</option>
-                <option value="SHIFT">Shift</option>
-                <option value="FLEXIBLE">Flexible</option>
-                <option value="REMOTE">Remote</option>
+                {WORK_SCHEDULE_TYPE_OPTIONS.map((v) => (<option key={v} value={v}>{v}</option>))}
+                {form.work_schedule_type && !WORK_SCHEDULE_TYPE_OPTIONS.includes(form.work_schedule_type) && (
+                  <option value={form.work_schedule_type}>{String(form.work_schedule_type).replace(/_/g, ' ')} (existing value, not selectable)</option>
+                )}
               </select>
             </div>
             <div>

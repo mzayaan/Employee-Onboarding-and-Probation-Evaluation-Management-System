@@ -746,3 +746,30 @@ describe('G02 — EmployeeProfile.employment_status sync on Director approval (F
   });
 
 });
+
+// =============================================================================
+// Correction pass — EmployeeProfile.evaluation_status follows the Director decision
+//   CONFIRM -> PERMANENT, EXTEND -> EXTENDED, DISMISS -> DISMISSED (HR page displays this field).
+// Written as a separate update inside the approval transaction so the G02 assertions above are unchanged.
+// =============================================================================
+describe('Correction pass — evaluation_status sync on Director approval', () => {
+  beforeEach(() => { jest.clearAllMocks(); User.findOne.mockResolvedValue(mockDirectorUser); });
+  const approve = async (type) => {
+    FinalRecommendation.findByPk.mockResolvedValue(makeMockRec({ approval_status: 'PENDING_DIRECTOR', recommendation_type: type }));
+    return request(app).post('/api/director/10/approve').set('Authorization', `Bearer ${dirToken}`).send({});
+  };
+  test.each([['CONFIRM', 'PERMANENT'], ['EXTEND', 'EXTENDED'], ['DISMISS', 'DISMISSED']])(
+    'TC-DIR-ES-00x: %s sets evaluation_status %s in the approval transaction', async (type, expected) => {
+      const res = await approve(type);
+      expect(res.status).toBe(200);
+      expect(EmployeeProfile.update).toHaveBeenCalledWith(
+        { evaluation_status: expected },
+        expect.objectContaining({ where: { profile_id: 1 }, transaction: expect.anything() }));
+    });
+  test('TC-DIR-ES-004: a non-pending recommendation is still refused and nothing is written', async () => {
+    FinalRecommendation.findByPk.mockResolvedValue(makeMockRec({ approval_status: 'APPROVED', recommendation_type: 'CONFIRM' }));
+    const res = await request(app).post('/api/director/10/approve').set('Authorization', `Bearer ${dirToken}`).send({});
+    expect(res.status).toBe(409);
+    expect(EmployeeProfile.update).not.toHaveBeenCalled();
+  });
+});
