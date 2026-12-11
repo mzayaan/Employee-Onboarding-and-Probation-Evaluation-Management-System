@@ -27,6 +27,7 @@ import { classificationPayload } from '@/lib/textFieldEdit'
 import { describeSalaryWarnings } from '@/utils/salaryWarnings'
 import { salaryToInput, salaryPayload } from '@/lib/salaryEdit'
 import { getLeaveBalanceByProfile } from '@/api/leaveBalanceApi'
+import { jobTitleOptions } from '@/lib/jobTitleCatalogue'
 import {
   CalendarHeatmap,
   ExceptionsTable,
@@ -1262,8 +1263,12 @@ export default function EmployeeDetailPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-6">
             <div>
               <label htmlFor="edit-job-title" className="mb-1 block text-xs font-medium text-slate-600">Job Title *</label>
-              <input id="edit-job-title" type="text" value={form.job_title} onChange={set('job_title')} required
+              <input id="edit-job-title" type="text" list="edit-job-title-options" value={form.job_title} onChange={set('job_title')} required
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+              {/* Same catalogue as the Add Employee form. Suggestions only: any stored or typed title is still accepted. */}
+              <datalist id="edit-job-title-options">
+                {jobTitleOptions(departments.find((d) => String(d.department_id) === String(form.department_id))?.name || '').map((t) => (<option key={t} value={t} />))}
+              </datalist>
             </div>
             <div>
               <label htmlFor="edit-phone" className="mb-1 block text-xs font-medium text-slate-600">Phone</label>

@@ -35,6 +35,7 @@ import { hoursOptions } from '@/lib/workSchedule'
 import { describeSalaryWarnings } from '@/utils/salaryWarnings'
 import { PROBATION_DURATION_OPTIONS, CHECKPOINT_MATRIX, DEFAULT_PROBATION_MONTHS } from '@/lib/probationOptions'
 import { ArrowLeft, Loader2, CheckCircle2, X, Info, Mail, Upload } from 'lucide-react'
+import { getDeptJobTitles, ALL_JOB_TITLES } from '@/lib/jobTitleCatalogue'
 
 // ── FR-03: Password complexity rules (mirrors backend passwordValidator.js) ──
 const checkPassword = (pw) => {
@@ -82,49 +83,7 @@ const ID_DOC_OPTIONS = [
   { value: 'OTHER',             label: 'Other' },
 ]
 
-// ── Department-specific job title library ────────────────────────────────────
-// Keyword → titles map. Matched against department name (case-insensitive).
-// Titles containing "Manager" or "Administrator" are excluded — those are
-// leadership roles handled via the Reporting Manager field, not job title.
-const DEPT_JOB_SUGGESTIONS = {
-  'finance':      ['Senior Accountant','Accountant','Junior Accountant','Financial Analyst','Accounts Officer','Payroll Officer','Treasury Officer','Internal Auditor','Finance Executive','Budget Analyst'],
-  'accounting':   ['Senior Accountant','Accountant','Junior Accountant','Accounts Officer','Accounts Payable Officer','Accounts Receivable Officer','Payroll Officer','Financial Controller'],
-  'human resources': ['HR Officer','HR Executive','Talent Acquisition Specialist','Recruitment Officer','Learning & Development Officer','HR Business Partner','Payroll Officer'],
-  'hr ':          ['HR Officer','HR Executive','Talent Acquisition Specialist','Recruitment Officer','Learning & Development Officer','HR Business Partner','Payroll Officer'],
-  'information technology': ['Software Engineer','Senior Software Engineer','Junior Software Engineer','Network Engineer','IT Support Officer','DevOps Engineer','Business Analyst','QA Engineer','UI/UX Designer'],
-  ' it ':         ['Software Engineer','Senior Software Engineer','Junior Software Engineer','Network Engineer','IT Support Officer','DevOps Engineer','Business Analyst','QA Engineer'],
-  'technology':   ['Software Engineer','Senior Software Engineer','Junior Software Engineer','Network Engineer','IT Support Officer','DevOps Engineer','Business Analyst','QA Engineer','UI/UX Designer'],
-  'software':     ['Software Engineer','Senior Software Engineer','Junior Software Engineer','DevOps Engineer','QA Engineer','Business Analyst','Technical Lead','Architect'],
-  'marketing':    ['Marketing Officer','Digital Marketing Specialist','Content Creator','Brand Executive','Social Media Officer','Market Research Analyst','Marketing Executive','Graphic Designer','SEO Specialist'],
-  'sales':        ['Sales Executive','Sales Representative','Business Development Officer','Key Account Executive','Sales Coordinator'],
-  'operations':   ['Operations Officer','Operations Executive','Process Coordinator','Logistics Officer','Production Supervisor','Quality Officer','Operations Analyst'],
-  'legal':        ['Legal Officer','Legal Counsel','Compliance Officer','Corporate Secretary','Paralegal','Legal Executive','Regulatory Affairs Officer'],
-  'compliance':   ['Compliance Officer','Risk Officer','Regulatory Affairs Officer','Internal Auditor','AML Officer'],
-  'administration':['Administrative Officer','Administrative Executive','Executive Assistant','Office Assistant','Receptionist','Data Entry Clerk','Document Controller'],
-  'admin':        ['Administrative Officer','Administrative Executive','Executive Assistant','Office Assistant','Receptionist'],
-  'procurement':  ['Procurement Officer','Purchasing Officer','Logistics Officer','Inventory Controller'],
-  'supply':       ['Logistics Officer','Procurement Officer','Inventory Controller','Warehouse Supervisor'],
-  'logistics':    ['Logistics Officer','Transport Coordinator','Warehouse Supervisor','Distribution Officer'],
-  'customer':     ['Customer Service Officer','Customer Support Specialist','Client Relations Officer','Call Centre Agent','Customer Experience Executive'],
-  'engineering':  ['Civil Engineer','Mechanical Engineer','Electrical Engineer','Project Engineer','Technical Officer','Site Engineer','Structural Engineer'],
-  'research':     ['Research Officer','Data Analyst','Research Analyst','R&D Officer','Innovation Specialist'],
-  'product':      ['Product Owner','Product Analyst','Business Analyst','UX Researcher'],
-  'design':       ['UI/UX Designer','Graphic Designer','Creative Director','Motion Designer','Brand Designer'],
-  'audit':        ['Chief Auditor','Internal Auditor','Senior Auditor','Audit Officer','Risk Analyst'],
-  'security':     ['Security Officer','Information Security Analyst','Cybersecurity Engineer','Risk Officer'],
-  'training':     ['Training Officer','Learning & Development Specialist','Corporate Trainer','Instructional Designer'],
-  'project':      ['Project Coordinator','Project Analyst','PMO Officer'],
-}
-
-// Match a dept name to its job title list using keyword search
-function getDeptJobTitles(deptName) {
-  if (!deptName) return []
-  const lower = ` ${deptName.toLowerCase()} ` // pad to allow word-boundary matching
-  for (const [key, titles] of Object.entries(DEPT_JOB_SUGGESTIONS)) {
-    if (lower.includes(key)) return titles
-  }
-  return []
-}
+// Job-title catalogue: shared with the employee edit form (lib/jobTitleCatalogue.js).
 
 // Mauritius districts for address block
 const MU_DISTRICTS = [
@@ -258,6 +217,10 @@ export default function AddEmployeePage() {
   const [minSalary,          setMinSalary]          = useState(null)       // configured minimum (SystemConfig); the server stays the authority
   const [salaryWarnings,     setSalaryWarnings]     = useState([])
   const [salaryBlocked,      setSalaryBlocked]      = useState(false)   // a different job title's salary band is still loading
+  // How the job title is being entered: 'list' = chosen from the department suggestions; 'all' = typed/searched in the
+  // full catalogue; 'other' = custom text. This is UI state only. form.job_title always holds the ACTUAL title (or ''),
+  // never a placeholder such as "__other__", so salary guidance and the submitted payload use the real value.
+  const [titleMode,          setTitleMode]          = useState('list')
   const setSalaryDraft = useCallback((v) => setForm((prev) => ({ ...prev, salary_monthly: v })), [])
 
   useEffect(() => {
@@ -353,7 +316,9 @@ export default function AddEmployeePage() {
     if (!form.last_name.trim())  e.last_name  = 'Last name is required.'
     if (!form.email.trim())      e.email      = 'Email is required.'
     else if (!/^[\w.%+\-]+@[\w.\-]+\.[a-zA-Z]{2,}$/.test(form.email)) e.email = 'Enter a valid email.'
-    if (!form.job_title.trim()) e.job_title  = 'Job title is required.'
+    if (!form.job_title.trim() || form.job_title.trim().startsWith('__')) {
+      e.job_title = titleMode === 'other' ? 'Job title is required. Enter the custom job title.' : 'Job title is required.'
+    }
     if (!form.start_date)       e.start_date = 'Start date is required.'
     // Spec s.2.3.1 conditional validation
     if (form.salary_monthly) {
@@ -698,6 +663,7 @@ export default function AddEmployeePage() {
                   const autoManager = deptId && deptManagers.length === 1
                     ? String(deptManagers[0].user_id)
                     : ''
+                  setTitleMode('list')
                   setForm((prev) => ({
                     ...prev,
                     department_id: deptId,
@@ -718,27 +684,43 @@ export default function AddEmployeePage() {
             {form.department_id && jobTitleSuggestions.length > 0 ? (
               <FIELD label="Job Title" required error={errors.job_title}>
                 <select
-                  value={form.job_title}
-                  onChange={set('job_title')}
+                  value={titleMode === 'other' ? '__other__' : titleMode === 'all' ? '__all__' : form.job_title}
+                  onChange={(e) => {
+                    const v = e.target.value
+                    if (v === '__other__') { setTitleMode('other'); setForm((prev) => ({ ...prev, job_title: '' })) }
+                    else if (v === '__all__') { setTitleMode('all'); setForm((prev) => ({ ...prev, job_title: '' })) }
+                    else { setTitleMode('list'); setForm((prev) => ({ ...prev, job_title: v })) }
+                  }}
                   className={SELECT_CLS}
                 >
                   <option value="">— Select job title —</option>
                   {jobTitleSuggestions.map((t) => (
                     <option key={t} value={t}>{t}</option>
                   ))}
+                  <option value="__all__">Search all job titles…</option>
                   <option value="__other__">Other — enter below</option>
                 </select>
-                {form.job_title === '__other__' && (
+                {titleMode === 'all' && (
+                  <>
+                    <input
+                      type="text"
+                      list="add-job-title-all"
+                      value={form.job_title}
+                      onChange={set('job_title')}
+                      placeholder="Search all job titles"
+                      className={`${INPUT_CLS} mt-2`}
+                      autoFocus
+                    />
+                    <datalist id="add-job-title-all">
+                      {ALL_JOB_TITLES.map((t) => (<option key={t} value={t} />))}
+                    </datalist>
+                  </>
+                )}
+                {titleMode === 'other' && (
                   <input
                     type="text"
-                    value={form._customJobTitle || ''}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        job_title:       e.target.value,
-                        _customJobTitle: e.target.value,
-                      }))
-                    }
+                    value={form.job_title}
+                    onChange={set('job_title')}
                     placeholder="Enter custom job title"
                     className={`${INPUT_CLS} mt-2`}
                     autoFocus
@@ -752,11 +734,15 @@ export default function AddEmployeePage() {
                   : 'Select a department first to see available job titles.'}>
                 <input
                   type="text"
+                  list="add-job-title-all"
                   value={form.job_title}
                   onChange={set('job_title')}
                   placeholder="e.g. Software Engineer"
                   className={INPUT_CLS}
                 />
+                <datalist id="add-job-title-all">
+                  {ALL_JOB_TITLES.map((t) => (<option key={t} value={t} />))}
+                </datalist>
               </FIELD>
             )}
 

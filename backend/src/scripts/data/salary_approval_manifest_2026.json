@@ -1,0 +1,485 @@
+{
+ "note": "60 bands authorised for approval: 8 DIRECT + 52 APPROXIMATE, each verified against the reviewed workbook, prb_evidence_122.csv and the loaded references.",
+ "bands": [
+  {
+   "title": "Junior Software Engineer",
+   "min": 32615.0,
+   "max": 71700.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K19",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Accountant",
+   "min": 41080.0,
+   "max": 86750.0,
+   "class": "DIRECT",
+   "scale_key": "K55",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Accounts Officer",
+   "min": 34160.0,
+   "max": 55950.0,
+   "class": "DIRECT",
+   "scale_key": "K66",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Business Development Officer",
+   "min": 41080.0,
+   "max": 86750.0,
+   "class": "DIRECT",
+   "scale_key": "K35",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "HR Officer",
+   "min": 31365.0,
+   "max": 58850.0,
+   "class": "DIRECT",
+   "scale_key": "K56",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Internal Auditor",
+   "min": 41080.0,
+   "max": 86750.0,
+   "class": "DIRECT",
+   "scale_key": "K55",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Legal Officer",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "DIRECT",
+   "scale_key": "K54",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Senior Accountant",
+   "min": 41080.0,
+   "max": 86750.0,
+   "class": "DIRECT",
+   "scale_key": "K55",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Training Officer",
+   "min": 29215.0,
+   "max": 77750.0,
+   "class": "DIRECT",
+   "scale_key": "K37",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "AML Officer",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K60",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Administrative Executive",
+   "min": 39140.0,
+   "max": 67900.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K12",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Administrative Officer",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K54",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Audit Officer",
+   "min": 29215.0,
+   "max": 58850.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K07",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Brand Designer",
+   "min": 31365.0,
+   "max": 60600.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K33",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Chief Auditor",
+   "min": 54500.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K04",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Civil Engineer",
+   "min": 43990.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K28",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Corporate Secretary",
+   "min": 39140.0,
+   "max": 80000.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K58",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Corporate Trainer",
+   "min": 29215.0,
+   "max": 77750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K37",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Customer Experience Executive",
+   "min": 39140.0,
+   "max": 77750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K41",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Customer Service Officer",
+   "min": 28545.0,
+   "max": 62350.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K40",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Data Analyst",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K31",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Digital Marketing Specialist",
+   "min": 41080.0,
+   "max": 77750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K34",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Electrical Engineer",
+   "min": 43990.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K28",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Executive Assistant",
+   "min": 30965.0,
+   "max": 55950.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K14",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Finance Executive",
+   "min": 34160.0,
+   "max": 58850.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K01",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Finance Manager",
+   "min": 54500.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K04",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Financial Controller",
+   "min": 62350.0,
+   "max": 102500.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K57",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Graphic Designer",
+   "min": 31365.0,
+   "max": 60600.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K33",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "HR Business Partner",
+   "min": 41080.0,
+   "max": 64200.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K10",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "HR Executive",
+   "min": 34160.0,
+   "max": 58850.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K09",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "IT Manager",
+   "min": 57400.0,
+   "max": 97000.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K22",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "IT Support Officer",
+   "min": 26645.0,
+   "max": 49000.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K63",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Instructional Designer",
+   "min": 41080.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K35",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Junior Accountant",
+   "min": 29215.0,
+   "max": 50100.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K02",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Junior Software Developer",
+   "min": 32615.0,
+   "max": 71700.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K19",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Learning & Development Officer",
+   "min": 29215.0,
+   "max": 77750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K37",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Learning & Development Specialist",
+   "min": 29215.0,
+   "max": 77750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K37",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Legal Counsel",
+   "min": 62350.0,
+   "max": 99750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K25",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Legal Executive",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K23",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Marketing Executive",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K39",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Marketing Manager",
+   "min": 52300.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K36",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Marketing Officer",
+   "min": 31365.0,
+   "max": 60600.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K33",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Mechanical Engineer",
+   "min": 43990.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K28",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Motion Designer",
+   "min": 29915.0,
+   "max": 62350.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K42",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Paralegal",
+   "min": 28225.0,
+   "max": 57400.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K26",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Procurement Officer",
+   "min": 34160.0,
+   "max": 58850.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K08",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Purchasing Officer",
+   "min": 34160.0,
+   "max": 58850.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K08",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Quality Officer",
+   "min": 38215.0,
+   "max": 77750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K32",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Receptionist",
+   "min": 23945.0,
+   "max": 40110.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K43",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Recruitment Officer",
+   "min": 34160.0,
+   "max": 58850.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K09",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Risk Officer",
+   "min": 41080.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K35",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Sales Executive",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K39",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Senior Auditor",
+   "min": 41080.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K55",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Senior Software Engineer",
+   "min": 52300.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K18",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Site Engineer",
+   "min": 43990.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K28",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Software Engineer",
+   "min": 38215.0,
+   "max": 77750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K17",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Systems Administrator",
+   "min": 52300.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K18",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Talent Acquisition Specialist",
+   "min": 34160.0,
+   "max": 58850.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K09",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Technical Officer",
+   "min": 31365.0,
+   "max": 60600.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K29",
+   "effective_from": "2026-01-01"
+  },
+  {
+   "title": "Treasury Officer",
+   "min": 41080.0,
+   "max": 86750.0,
+   "class": "APPROXIMATE",
+   "scale_key": "K35",
+   "effective_from": "2026-01-01"
+  }
+ ]
+}
