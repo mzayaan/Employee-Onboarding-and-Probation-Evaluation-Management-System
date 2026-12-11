@@ -28,6 +28,7 @@ import { describeSalaryWarnings } from '@/utils/salaryWarnings'
 import { salaryToInput, salaryPayload } from '@/lib/salaryEdit'
 import { getLeaveBalanceByProfile } from '@/api/leaveBalanceApi'
 import { jobTitleOptions } from '@/lib/jobTitleCatalogue'
+import { blockedTitleMessage } from '@/lib/blockedJobTitles'
 import {
   CalendarHeatmap,
   ExceptionsTable,
@@ -928,6 +929,10 @@ export default function EmployeeDetailPage() {
 
   const handleSave = async (e) => {
     e.preventDefault()
+    // A blocked title cannot be newly assigned. An existing holder keeping their title is allowed.
+    // Checked first so the reason is shown even while a salary lookup for the new title is still loading.
+    const titleProblem = blockedTitleMessage(form.job_title, employee?.job_title)
+    if (titleProblem) { setSaveError(titleProblem); setSaveSuccess(false); return }
     if (salaryBlocked) return   // never save a salary that belongs to the previous job title
     setSaveError(''); setSaveSuccess(false); setSaving(true)
     try {

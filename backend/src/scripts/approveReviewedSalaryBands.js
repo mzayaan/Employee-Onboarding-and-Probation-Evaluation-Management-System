@@ -11,7 +11,16 @@
 //
 // Safety:
 //   * every manifest entry must exist as exactly one PROPOSED band with identical title, minimum, maximum,
-//     mapping class, scale key and effective date, and no entry may be WEAK; otherwise NOTHING is approved;
+//     mapping class, scale key and effective date, and no entry may be WEAK unless the manifest itself declares
+//     "allow_weak": true (the user's explicit authorisation for that manifest); otherwise NOTHING is approved;
+//   * when an entry lists expected_references, the band's live references must match them exactly (file, code, printed page),
+//     so a replaced comparator can never be approved while its obsolete evidence is still attached;
+//   * when an entry lists reviewed_references (the full canonical content), approval is bound to that CONTENT, not only to
+//     file/code/page: grade, source URL, PDF page, printed scale, qualification and progression text must be unchanged
+//     (generated ids and timestamps are ignored). A manifest that sets "require_reference_fingerprints": true must provide
+//     it for every entry. Any difference stops the WHOLE batch before the first approval, naming the band and the fields;
+//   * titles listed in the manifest's excluded_titles must not appear among the bands to approve;
+//   * --groups=A,B approves only the entries whose group is listed (default: every entry);
 //   * bands are approved one at a time, in manifest order; the first non-200 response stops the run
 //     (no retry, no skipping) and the log shows exactly which were approved before it;
 //   * confirmed approvals are written to --log after each one; a dropped connection (no HTTP response) is recorded as
@@ -21,6 +30,7 @@
 // =============================================================================
 const fs = require('fs');
 const path = require('path');
+const { compareReferenceSets } = require('../services/referenceFingerprint');
 
 const arg = (n) => { const h = process.argv.find((a) => a.startsWith(`--${n}=`)); return h ? h.slice(n.length + 3) : null; };
 const flag = (n) => process.argv.includes(`--${n}`);
@@ -52,6 +62,9 @@ async function main() {
   const base = arg('base'); const email = arg('email'); const password = process.env.APPROVER_PASSWORD;
   if (!base || !email || !password) throw new Error('Usage: --base=<url> --email=<system admin> with APPROVER_PASSWORD set.');
   const manifest = JSON.parse(fs.readFileSync(arg('manifest') || path.join(__dirname, 'data', 'salary_approval_manifest_2026.json'), 'utf8'));
+  const only = arg('groups') ? arg('groups').split(',').map((x) => x.trim()).filter(Boolean) : null;
+  const entries = only ? manifest.bands.filter((m) => only.includes(m.group)) : manifest.bands;
+  const excluded = new Set((manifest.excluded_titles || []).map((t) => String(t).trim().toLowerCase()));
   const log = { base, approver_email: email, started_at: new Date().toISOString(), dry_run: flag('dry-run'), approved: [], failed: null };
   const save = () => { if (arg('log')) fs.writeFileSync(arg('log'), JSON.stringify(log, null, 2)); };
 
@@ -69,8 +82,9 @@ async function main() {
 
   // Verify everything BEFORE approving anything.
   const plan = [];
-  for (const m of manifest.bands) {
-    if (m.class === 'WEAK') throw new Error(`${m.title}: WEAK bands are not authorised in this batch.`);
+  for (const m of entries) {
+    if (excluded.has(String(m.title).trim().toLowerCase())) throw new Error(`${m.title}: this title is listed as excluded in the manifest and cannot be approved.`);
+    if (m.class === 'WEAK' && manifest.allow_weak !== true) throw new Error(`${m.title}: WEAK bands are not authorised in this batch.`);
     const hits = (byTitle.get(m.title) || []).filter((b) => String(b.effective_from).slice(0, 10) === m.effective_from);
     if (hits.length !== 1) throw new Error(`${m.title}: expected exactly one PROPOSED band effective ${m.effective_from}, found ${hits.length}.`);
     const b = hits[0];
@@ -78,6 +92,20 @@ async function main() {
       throw new Error(`${m.title}: live band (${b.band_min_mur}-${b.band_max_mur} ${b.mapping_class} ${b.prb_scale_key}) differs from the reviewed manifest.`);
     }
     if (!Array.isArray(b.references) || b.references.length === 0) throw new Error(`${m.title}: band has no PRB reference.`);
+    if (Array.isArray(m.expected_references)) {
+      const key = (r) => `${r.prb_file}#${r.prb_code || ''}#${Number(r.printed_page)}`;
+      const live = b.references.map(key).sort(); const want = m.expected_references.map(key).sort();
+      if (live.length !== want.length || live.some((k, i) => k !== want[i])) {
+        throw new Error(`${m.title}: live references (${live.join('; ')}) differ from the reviewed references (${want.join('; ')}); obsolete or missing evidence.`);
+      }
+    }
+    if (manifest.require_reference_fingerprints === true && !Array.isArray(m.reviewed_references)) {
+      throw new Error(`${m.title}: the manifest requires reviewed_references (canonical reference content) for every band.`);
+    }
+    if (Array.isArray(m.reviewed_references)) {
+      const diff = compareReferenceSets(m.reviewed_references, b.references);
+      if (diff) throw new Error(`${m.title}: live reference content differs from the reviewed evidence: ${diff}. Nothing was approved.`);
+    }
     plan.push({ m, id: b.band_id });
   }
   log.verified = plan.length;

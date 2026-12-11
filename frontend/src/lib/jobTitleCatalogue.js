@@ -16,6 +16,8 @@
 // (Leadership titles such as IT Manager / HR Administrator are included from the salary-configuration batch
 // so that line-manager accounts can carry a banded title; the Add form still hides manager-derived
 // Manager/Administrator suggestions.)
+import { blockedEntry } from './blockedJobTitles'
+
 export const DEPT_JOB_SUGGESTIONS = {
   'finance':      ['Senior Accountant','Accountant','Junior Accountant','Financial Analyst','Accounts Officer','Payroll Officer','Treasury Officer','Internal Auditor','Finance Executive','Budget Analyst','Financial Controller','Finance Manager','Accounts Assistant'],
   'accounting':   ['Senior Accountant','Accountant','Junior Accountant','Accounts Officer','Accounts Payable Officer','Accounts Receivable Officer','Payroll Officer','Financial Controller'],
@@ -51,17 +53,18 @@ export function getDeptJobTitles(deptName) {
   if (!deptName) return []
   const lower = ` ${deptName.toLowerCase()} ` // pad to allow word-boundary matching
   for (const [key, titles] of Object.entries(DEPT_JOB_SUGGESTIONS)) {
-    if (lower.includes(key)) return titles
+    if (lower.includes(key)) return titles.filter((t) => !blockedEntry(t))
   }
   return []
 }
 
 /** The full catalogue: every title in any list, de-duplicated and sorted. This is the searchable fallback, so a title
  *  is never unreachable just because no real department keyword maps to it. Department lists stay as suggestions. */
-export const ALL_JOB_TITLES = [...new Set(Object.values(DEPT_JOB_SUGGESTIONS).flat())].sort((a, b) => a.localeCompare(b))
+export const ALL_JOB_TITLES = [...new Set(Object.values(DEPT_JOB_SUGGESTIONS).flat())].filter((t) => !blockedEntry(t)).sort((a, b) => a.localeCompare(b))
 
 /** Titles for a department, de-duplicated, optionally with extra titles (e.g. an employee's stored title) first.
  *  Order: extras, the department's own suggestions, then the rest of the full catalogue. */
 export function jobTitleOptions(deptName, extra = []) {
+  // extras (an existing holder's stored title) are kept even when the title is blocked for new assignments
   return [...new Set([...extra.filter(Boolean), ...getDeptJobTitles(deptName), ...ALL_JOB_TITLES])]
 }

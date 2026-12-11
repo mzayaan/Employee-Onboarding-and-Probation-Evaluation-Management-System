@@ -12,6 +12,7 @@ const cloudinaryPkg = require('cloudinary').v2;
 const { sequelize, User, EmployeeProfile, Department, ProbationPeriod, EvaluationCheckpoint, LeaveBalance, OnboardingDocument, TaskAssignment, DocumentType, Contract } = require('../models');
 const { Op, Transaction } = require('sequelize');
 const salaryService = require('../services/salaryBandService');
+const { blockedEntry, normaliseTitle: normaliseBlockedTitle } = require('../config/blockedJobTitles');
 const workSchedulePolicy = require('../config/workSchedulePolicy');
 const { EMPLOYMENT_TYPES, WORK_SCHEDULE_TYPES } = require('../config/employmentClassification');
 
@@ -878,13 +879,27 @@ const updateEmployeeProfile = async (req, res) => {
       // Accepting it here would allow HR to bypass the approval chain (G03-FIX).
     } = req.body;
 
-    if (req.salaryBasis) tx = await sequelize.transaction();
+    // A blocked job title (config/blockedJobTitles) also opens the transaction, so the exclusion is re-checked against the
+    // CURRENT locked row: the middleware's check used an earlier, unlocked read and another HR user may have changed the title since.
+    const incomingBlocked = job_title !== undefined && job_title !== null ? blockedEntry(job_title) : null;
+    if (req.salaryBasis || incomingBlocked) tx = await sequelize.transaction();
     const profile = tx
       ? await EmployeeProfile.findByPk(id, { transaction: tx, lock: Transaction.LOCK.UPDATE })
       : await EmployeeProfile.findByPk(id);
     if (!profile) {
       await closeTx('rollback');
       return res.status(404).json({ success: false, message: 'Employee profile not found.' });
+    }
+
+    // Blocked titles can be KEPT by a genuine existing holder but never newly assigned or written back over another title.
+    if (incomingBlocked && normaliseBlockedTitle(profile.job_title) !== normaliseBlockedTitle(job_title)) {
+      await closeTx('rollback');
+      return res.status(409).json({
+        success: false,
+        code: 'JOB_TITLE_NOT_AVAILABLE',
+        field: 'job_title',
+        message: incomingBlocked.reason,
+      });
     }
 
     if (tx) {

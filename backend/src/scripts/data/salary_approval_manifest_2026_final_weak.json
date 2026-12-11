@@ -1,0 +1,2589 @@
+{
+ "note": "Final salary decisions: 60 WEAK bands authorised for approval by the user (41 existing PROPOSED weak bands, 10 new PROPOSED weak bands, 9 replacement comparators). Every WEAK mapping is the nearest duty-based public-sector comparator, not an exact PRB title and not a statutory minimum. Group C (9 replacement comparators) were chosen by the user from Salary_Replacement_Comparator_Review.xlsx. Approval never switches enforcement on; enforcement_from is never sent.",
+ "allow_weak": true,
+ "groups": {
+  "A": "Existing PROPOSED weak bands accepted (41)",
+  "B": "New PROPOSED weak bands added by migration 20261212 (10)",
+  "C": "Replacement comparators added by migration 20261212 (9)"
+ },
+ "excluded_titles": [
+  "Production Supervisor",
+  "Creative Director"
+ ],
+ "bands": [
+  {
+   "group": "A",
+   "title": "Financial Analyst",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Budget Analyst",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Business Analyst",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Market Research Analyst",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Operations Analyst",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Research Analyst",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Product Analyst",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Risk Analyst",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Project Analyst",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Accounts Payable Officer",
+   "min": 29215.0,
+   "max": 50100.0,
+   "class": "WEAK",
+   "scale_key": "K02",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mof",
+     "prb_code": "01 043 073",
+     "printed_page": 226
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mof",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mof.foc_.pdf",
+     "prb_grade": "Assistant Financial Operations Officer (01 043 073)",
+     "prb_code": "01 043 073",
+     "printed_page": 226,
+     "pdf_page": 4,
+     "scale_text": "29215 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 50100",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Accounts Receivable Officer",
+   "min": 29215.0,
+   "max": 50100.0,
+   "class": "WEAK",
+   "scale_key": "K02",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mof",
+     "prb_code": "01 043 073",
+     "printed_page": 226
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mof",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mof.foc_.pdf",
+     "prb_grade": "Assistant Financial Operations Officer (01 043 073)",
+     "prb_code": "01 043 073",
+     "printed_page": 226,
+     "pdf_page": 4,
+     "scale_text": "29215 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 50100",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "DevOps Engineer",
+   "min": 38215.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K53",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "gra",
+     "prb_code": "GRA 15",
+     "printed_page": 156
+    },
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 29",
+     "printed_page": 354
+    },
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 18",
+     "printed_page": 432
+    },
+    {
+     "prb_file": "ntc",
+     "prb_code": "NTC 23",
+     "printed_page": 483
+    },
+    {
+     "prb_file": "stc",
+     "prb_code": "STC 33",
+     "printed_page": 602
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 10",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "gra",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/gra.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "GRA 15",
+     "printed_page": 156,
+     "pdf_page": 4,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "MITD 29",
+     "printed_page": 354,
+     "pdf_page": 12,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "MTPA 18",
+     "printed_page": 432,
+     "pdf_page": 4,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ntc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ntc.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "NTC 23",
+     "printed_page": 483,
+     "pdf_page": 7,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "stc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/stc.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "STC 33",
+     "printed_page": 602,
+     "pdf_page": 8,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "URA 10",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Content Creator",
+   "min": 31365.0,
+   "max": 60600.0,
+   "class": "WEAK",
+   "scale_key": "K33",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 14",
+     "printed_page": 432
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "Marketing Officer (MITD 22); same printed scale: Graphic Designer, PR Officer / Web Officer (MTPA 14) (MITD 22 / MTPA 14)",
+     "prb_code": "MTPA 14",
+     "printed_page": 432,
+     "pdf_page": 4,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 60600",
+     "qualification": "Marketing Officer and Graphic Designer: not stated. PR Officer (same printed scale): Diploma in Communication/Journalism/Public Relations or equivalent plus at least 5 years in communication (MITD para 49.30, p.348; NTC para 75.7, p.478).",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Social Media Officer",
+   "min": 31365.0,
+   "max": 60600.0,
+   "class": "WEAK",
+   "scale_key": "K33",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 14",
+     "printed_page": 432
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "Marketing Officer (MITD 22); same printed scale: Graphic Designer, PR Officer / Web Officer (MTPA 14) (MITD 22 / MTPA 14)",
+     "prb_code": "MTPA 14",
+     "printed_page": 432,
+     "pdf_page": 4,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 60600",
+     "qualification": "Marketing Officer and Graphic Designer: not stated. PR Officer (same printed scale): Diploma in Communication/Journalism/Public Relations or equivalent plus at least 5 years in communication (MITD para 49.30, p.348; NTC para 75.7, p.478).",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "SEO Specialist",
+   "min": 31365.0,
+   "max": 60600.0,
+   "class": "WEAK",
+   "scale_key": "K33",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 14",
+     "printed_page": 432
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "Marketing Officer (MITD 22); same printed scale: Graphic Designer, PR Officer / Web Officer (MTPA 14) (MITD 22 / MTPA 14)",
+     "prb_code": "MTPA 14",
+     "printed_page": 432,
+     "pdf_page": 4,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 60600",
+     "qualification": "Marketing Officer and Graphic Designer: not stated. PR Officer (same printed scale): Diploma in Communication/Journalism/Public Relations or equivalent plus at least 5 years in communication (MITD para 49.30, p.348; NTC para 75.7, p.478).",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Sales Representative",
+   "min": 25745.0,
+   "max": 49000.0,
+   "class": "WEAK",
+   "scale_key": "K38",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "stc",
+     "prb_code": "STC 14",
+     "printed_page": 601
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "stc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/stc.pdf",
+     "prb_grade": "Supplies and Sales Officer (STC 14) (STC 14)",
+     "prb_code": "STC 14",
+     "printed_page": 601,
+     "pdf_page": 7,
+     "scale_text": "25745 x 300 - 26945 x 320 - 28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Logistics Officer",
+   "min": 28865.0,
+   "max": 55950.0,
+   "class": "WEAK",
+   "scale_key": "K46",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "stc",
+     "prb_code": "STC 17",
+     "printed_page": 601
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "stc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/stc.pdf",
+     "prb_grade": "Clearing and Forwarding Officer (STC 17) (STC 17)",
+     "prb_code": "STC 17",
+     "printed_page": 601,
+     "pdf_page": 7,
+     "scale_text": "28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 55950",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Office Assistant",
+   "min": 28225.0,
+   "max": 49000.0,
+   "class": "WEAK",
+   "scale_key": "K15",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "08 040 072",
+     "printed_page": 671
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Support Officer (08 040 072)",
+     "prb_code": "08 040 072",
+     "printed_page": 671,
+     "pdf_page": 11,
+     "scale_text": "28225 x 320 - 28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Data Entry Clerk",
+   "min": 28225.0,
+   "max": 49000.0,
+   "class": "WEAK",
+   "scale_key": "K15",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "08 040 072",
+     "printed_page": 671
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Support Officer (08 040 072)",
+     "prb_code": "08 040 072",
+     "printed_page": 671,
+     "pdf_page": 11,
+     "scale_text": "28225 x 320 - 28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Document Controller",
+   "min": 31365.0,
+   "max": 60600.0,
+   "class": "WEAK",
+   "scale_key": "K65",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "05 049 081",
+     "printed_page": 671
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Library and Documentation Officer (05 049 081)",
+     "prb_code": "05 049 081",
+     "printed_page": 671,
+     "pdf_page": 11,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 60600",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Call Centre Agent",
+   "min": 23945.0,
+   "max": 40110.0,
+   "class": "WEAK",
+   "scale_key": "K43",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mitci",
+     "prb_code": "STC 7",
+     "printed_page": 652
+    },
+    {
+     "prb_file": "stc",
+     "prb_code": "STC 7",
+     "printed_page": 600
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mitci",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitci.pdf",
+     "prb_grade": "Receptionist / Telephone Operator (STC 7) (STC 7)",
+     "prb_code": "STC 7",
+     "printed_page": 652,
+     "pdf_page": 8,
+     "scale_text": "23945 x 300 - 26945 x 320 - 28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 40110",
+     "qualification": null,
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "stc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/stc.pdf",
+     "prb_grade": "Receptionist / Telephone Operator (STC 7) (STC 7)",
+     "prb_code": "STC 7",
+     "printed_page": 600,
+     "pdf_page": 6,
+     "scale_text": "23945 x 300 - 26945 x 320 - 28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 40110",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "HR Coordinator",
+   "min": 28225.0,
+   "max": 49000.0,
+   "class": "WEAK",
+   "scale_key": "K15",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "08 040 072",
+     "printed_page": 671
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Support Officer (08 040 072)",
+     "prb_code": "08 040 072",
+     "printed_page": 671,
+     "pdf_page": 11,
+     "scale_text": "28225 x 320 - 28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Recruitment Assistant",
+   "min": 28225.0,
+   "max": 49000.0,
+   "class": "WEAK",
+   "scale_key": "K15",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "08 040 072",
+     "printed_page": 671
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Support Officer (08 040 072)",
+     "prb_code": "08 040 072",
+     "printed_page": 671,
+     "pdf_page": 11,
+     "scale_text": "28225 x 320 - 28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Operations Coordinator",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K54",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 42",
+     "printed_page": 268
+    },
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 28",
+     "printed_page": 354
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MBC 42",
+     "printed_page": 268,
+     "pdf_page": 14,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MITD 28",
+     "printed_page": 354,
+     "pdf_page": 12,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Payroll Officer",
+   "min": 34160.0,
+   "max": 55950.0,
+   "class": "WEAK",
+   "scale_key": "K66",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "msb",
+     "prb_code": "MSB 12",
+     "printed_page": 421
+    },
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 11",
+     "printed_page": 432
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "msb",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/msb.pdf",
+     "prb_grade": "Accounts Officer (MTPA 11 / MSB 12) (MTPA 11 / MSB 12)",
+     "prb_code": "MSB 12",
+     "printed_page": 421,
+     "pdf_page": 5,
+     "scale_text": "34160 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 55950",
+     "qualification": "Accounts Officer is filled from Accounts Clerks with at least 4 years in grade, or (where no Accounts Clerk grade exists) from holders of a Diploma in Public Sector Financial Management, Accountancy or Finance or equivalent plus at least 4 years in finance/accounting/audit (Observations Rec 17, para 64, printed p.14, PDF p.12).",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "Accounts Officer (MTPA 11 / MSB 12) (MTPA 11 / MSB 12)",
+     "prb_code": "MTPA 11",
+     "printed_page": 432,
+     "pdf_page": 4,
+     "scale_text": "34160 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 55950",
+     "qualification": "Accounts Officer is filled from Accounts Clerks with at least 4 years in grade, or (where no Accounts Clerk grade exists) from holders of a Diploma in Public Sector Financial Management, Accountancy or Finance or equivalent plus at least 4 years in finance/accounting/audit (Observations Rec 17, para 64, printed p.14, PDF p.12).",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "QA Engineer",
+   "min": 38215.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K53",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "gra",
+     "prb_code": "GRA 15",
+     "printed_page": 156
+    },
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 29",
+     "printed_page": 354
+    },
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 18",
+     "printed_page": 432
+    },
+    {
+     "prb_file": "ntc",
+     "prb_code": "NTC 23",
+     "printed_page": 483
+    },
+    {
+     "prb_file": "stc",
+     "prb_code": "STC 33",
+     "printed_page": 602
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 10",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "gra",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/gra.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "GRA 15",
+     "printed_page": 156,
+     "pdf_page": 4,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "MITD 29",
+     "printed_page": 354,
+     "pdf_page": 12,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "MTPA 18",
+     "printed_page": 432,
+     "pdf_page": 4,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ntc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ntc.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "NTC 23",
+     "printed_page": 483,
+     "pdf_page": 7,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "stc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/stc.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "STC 33",
+     "printed_page": 602,
+     "pdf_page": 8,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "URA 10",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "UI/UX Designer",
+   "min": 31365.0,
+   "max": 60600.0,
+   "class": "WEAK",
+   "scale_key": "K33",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 14",
+     "printed_page": 432
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "Marketing Officer (MITD 22); same printed scale: Graphic Designer, PR Officer / Web Officer (MTPA 14) (MITD 22 / MTPA 14)",
+     "prb_code": "MTPA 14",
+     "printed_page": 432,
+     "pdf_page": 4,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 60600",
+     "qualification": "Marketing Officer and Graphic Designer: not stated. PR Officer (same printed scale): Diploma in Communication/Journalism/Public Relations or equivalent plus at least 5 years in communication (MITD para 49.30, p.348; NTC para 75.7, p.478).",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Brand Executive",
+   "min": 41080.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K34",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 19",
+     "printed_page": 433
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "Digital Marketing Officer (MTPA 19) (MTPA 19)",
+     "prb_code": "MTPA 19",
+     "printed_page": 433,
+     "pdf_page": 5,
+     "scale_text": "41080 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Key Account Executive",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K39",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 41",
+     "printed_page": 267
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Marketing and Sales Executive (MBC 41); QB at 57400 (MBC 41)",
+     "prb_code": "MBC 41",
+     "printed_page": 267,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 57400 QB 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Operations Officer",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K54",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 42",
+     "printed_page": 268
+    },
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 28",
+     "printed_page": 354
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MBC 42",
+     "printed_page": 268,
+     "pdf_page": 14,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MITD 28",
+     "printed_page": 354,
+     "pdf_page": 12,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Operations Executive",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K54",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 42",
+     "printed_page": 268
+    },
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 28",
+     "printed_page": 354
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MBC 42",
+     "printed_page": 268,
+     "pdf_page": 14,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MITD 28",
+     "printed_page": 354,
+     "pdf_page": 12,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Process Coordinator",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K54",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 42",
+     "printed_page": 268
+    },
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 28",
+     "printed_page": 354
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MBC 42",
+     "printed_page": 268,
+     "pdf_page": 14,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MITD 28",
+     "printed_page": 354,
+     "pdf_page": 12,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Project Coordinator",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K54",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 42",
+     "printed_page": 268
+    },
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 28",
+     "printed_page": 354
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MBC 42",
+     "printed_page": 268,
+     "pdf_page": 14,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MITD 28",
+     "printed_page": 354,
+     "pdf_page": 12,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "PMO Officer",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K54",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 42",
+     "printed_page": 268
+    },
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 28",
+     "printed_page": 354
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MBC 42",
+     "printed_page": 268,
+     "pdf_page": 14,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MITD 28",
+     "printed_page": 354,
+     "pdf_page": 12,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Inventory Controller",
+   "min": 34160.0,
+   "max": 58850.0,
+   "class": "WEAK",
+   "scale_key": "K08",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mof",
+     "prb_code": "21 055 080",
+     "printed_page": 234
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mof",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mof.psc_.pdf",
+     "prb_grade": "Procurement and Supply Officer / Senior (21 055 080)",
+     "prb_code": "21 055 080",
+     "printed_page": 234,
+     "pdf_page": 4,
+     "scale_text": "34160 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850",
+     "qualification": null,
+     "conditional_progression": "Procurement and Supply Officer/Senior with Diploma in Procurement and Supply Management or equivalent may progress to Rs 60,600 (mof.psc_.pdf Rec 13, printed p.233)."
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Distribution Officer",
+   "min": 28865.0,
+   "max": 55950.0,
+   "class": "WEAK",
+   "scale_key": "K46",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "stc",
+     "prb_code": "STC 17",
+     "printed_page": 601
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "stc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/stc.pdf",
+     "prb_grade": "Clearing and Forwarding Officer (STC 17) (STC 17)",
+     "prb_code": "STC 17",
+     "printed_page": 601,
+     "pdf_page": 7,
+     "scale_text": "28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 55950",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Customer Support Specialist",
+   "min": 28545.0,
+   "max": 62350.0,
+   "class": "WEAK",
+   "scale_key": "K40",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 28",
+     "printed_page": 266
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Customer Care Officer / Senior (Shift) (MBC 28); QB at 52300 (MBC 28)",
+     "prb_code": "MBC 28",
+     "printed_page": 266,
+     "pdf_page": 12,
+     "scale_text": "28545 x 320 - 28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 52300 QB 53400 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Regulatory Affairs Officer",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K23",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "ago",
+     "prb_code": "12 060 090",
+     "printed_page": 511
+    },
+    {
+     "prb_file": "mitci",
+     "prb_code": "12 060 090",
+     "printed_page": 653
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "ago",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ago.pdf",
+     "prb_grade": "Legal Executive (Data Protection Office); same scale as Regulatory Officer, AGO 18 060 090 p.511 (12 060 090)",
+     "prb_code": "12 060 090",
+     "printed_page": 511,
+     "pdf_page": 9,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": null,
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mitci",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitci.pdf",
+     "prb_grade": "Legal Executive (Data Protection Office); same scale as Regulatory Officer, AGO 18 060 090 p.511 (12 060 090)",
+     "prb_code": "12 060 090",
+     "printed_page": 653,
+     "pdf_page": 9,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Project Engineer",
+   "min": 43990.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K28",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mni",
+     "prb_code": "26 067 094",
+     "printed_page": 359
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mni",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mni.pdf",
+     "prb_grade": "Engineer / Senior Engineer (Civil, Mechanical), Architect / Senior Architect; Electrical is 22 067 094 at p.370 (26 067 094)",
+     "prb_code": "26 067 094",
+     "printed_page": 359,
+     "pdf_page": 13,
+     "scale_text": "43990 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": null,
+     "conditional_progression": "Registered professionals with at least 10 years in the cadre receive a 5% Special Professional Premium, an allowance outside the scale (mni.pdf para 22.13, printed p.349, PDF p.3)."
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Structural Engineer",
+   "min": 43990.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K28",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mni",
+     "prb_code": "26 067 094",
+     "printed_page": 359
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mni",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mni.pdf",
+     "prb_grade": "Engineer / Senior Engineer (Civil, Mechanical), Architect / Senior Architect; Electrical is 22 067 094 at p.370 (26 067 094)",
+     "prb_code": "26 067 094",
+     "printed_page": 359,
+     "pdf_page": 13,
+     "scale_text": "43990 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": null,
+     "conditional_progression": "Registered professionals with at least 10 years in the cadre receive a 5% Special Professional Premium, an allowance outside the scale (mni.pdf para 22.13, printed p.349, PDF p.3)."
+    }
+   ]
+  },
+  {
+   "group": "A",
+   "title": "Warehouse Supervisor",
+   "min": 33600.0,
+   "max": 49000.0,
+   "class": "WEAK",
+   "scale_key": "K51",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mni",
+     "prb_code": "25 054 072",
+     "printed_page": 362
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mni",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mni.pdf",
+     "prb_grade": "Workshop Supervisor (25 054 072)",
+     "prb_code": "25 054 072",
+     "printed_page": 362,
+     "pdf_page": 16,
+     "scale_text": "33600 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "B",
+   "title": "Digital Content Coordinator",
+   "min": 31365.0,
+   "max": 60600.0,
+   "class": "WEAK",
+   "scale_key": "K33",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 14",
+     "printed_page": 432
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "Marketing Officer (MITD 22); same printed scale: Graphic Designer, PR Officer / Web Officer (MTPA 14) (MITD 22 / MTPA 14)",
+     "prb_code": "MTPA 14",
+     "printed_page": 432,
+     "pdf_page": 4,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 60600",
+     "qualification": "Marketing Officer and Graphic Designer: not stated. PR Officer (same printed scale): Diploma in Communication/Journalism/Public Relations or equivalent plus at least 5 years in communication (MITD para 49.30, p.348; NTC para 75.7, p.478).",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "B",
+   "title": "Architect",
+   "min": 52300.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K18",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mitci",
+     "prb_code": "04 075 094",
+     "printed_page": 655
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mitci",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitci.pdf",
+     "prb_grade": "Senior Systems Analyst / Network and Systems Infrastructure Analyst (listed together) (04 075 094)",
+     "prb_code": "04 075 094",
+     "printed_page": 655,
+     "pdf_page": 11,
+     "scale_text": "52300 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "B",
+   "title": "Research Officer",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "B",
+   "title": "Innovation Specialist",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "B",
+   "title": "Product Owner",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "B",
+   "title": "UX Researcher",
+   "min": 37290.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K62",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "public",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 12",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "public",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/public.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "01 060 094 / URA 12",
+     "printed_page": 673,
+     "pdf_page": 13,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Management Analyst/Senior Management Analyst (01 060 094); Analyst/Senior Analyst (URA 12) (01 060 094 / URA 12)",
+     "prb_code": "URA 12",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": "Analyst/Senior Analyst (URA 12): Degree in Economics, Accounting or Finance or equivalent plus at least 2 years post-qualification experience (ura.pdf para 117.10, p.720). Management Analyst/Senior (public.pdf): not stated.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "B",
+   "title": "R&D Officer",
+   "min": 41080.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K35",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 30",
+     "printed_page": 354
+    },
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 20",
+     "printed_page": 433
+    },
+    {
+     "prb_file": "stc",
+     "prb_code": "STC 36",
+     "printed_page": 603
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "Marketer (MTPA 20) = Business Development Officer, Risk and Treasury Officer, Commercial Analyst (STC 36) = Curriculum Officer (MITD 30) (MTPA 20 / STC 36 / MITD 30)",
+     "prb_code": "MITD 30",
+     "printed_page": 354,
+     "pdf_page": 12,
+     "scale_text": "41080 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": null,
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "Marketer (MTPA 20) = Business Development Officer, Risk and Treasury Officer, Commercial Analyst (STC 36) = Curriculum Officer (MITD 30) (MTPA 20 / STC 36 / MITD 30)",
+     "prb_code": "MTPA 20",
+     "printed_page": 433,
+     "pdf_page": 5,
+     "scale_text": "41080 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": null,
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "stc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/stc.pdf",
+     "prb_grade": "Marketer (MTPA 20) = Business Development Officer, Risk and Treasury Officer, Commercial Analyst (STC 36) = Curriculum Officer (MITD 30) (MTPA 20 / STC 36 / MITD 30)",
+     "prb_code": "STC 36",
+     "printed_page": 603,
+     "pdf_page": 9,
+     "scale_text": "41080 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "B",
+   "title": "Information Security Analyst",
+   "min": 38215.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K53",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "gra",
+     "prb_code": "GRA 15",
+     "printed_page": 156
+    },
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 29",
+     "printed_page": 354
+    },
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 18",
+     "printed_page": 432
+    },
+    {
+     "prb_file": "ntc",
+     "prb_code": "NTC 23",
+     "printed_page": 483
+    },
+    {
+     "prb_file": "stc",
+     "prb_code": "STC 33",
+     "printed_page": 602
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 10",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "gra",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/gra.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "GRA 15",
+     "printed_page": 156,
+     "pdf_page": 4,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "MITD 29",
+     "printed_page": 354,
+     "pdf_page": 12,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "MTPA 18",
+     "printed_page": 432,
+     "pdf_page": 4,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ntc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ntc.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "NTC 23",
+     "printed_page": 483,
+     "pdf_page": 7,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "stc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/stc.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "STC 33",
+     "printed_page": 602,
+     "pdf_page": 8,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "URA 10",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "B",
+   "title": "Cybersecurity Engineer",
+   "min": 38215.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K53",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "gra",
+     "prb_code": "GRA 15",
+     "printed_page": 156
+    },
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 29",
+     "printed_page": 354
+    },
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 18",
+     "printed_page": 432
+    },
+    {
+     "prb_file": "ntc",
+     "prb_code": "NTC 23",
+     "printed_page": 483
+    },
+    {
+     "prb_file": "stc",
+     "prb_code": "STC 33",
+     "printed_page": 602
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 10",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "gra",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/gra.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "GRA 15",
+     "printed_page": 156,
+     "pdf_page": 4,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "MITD 29",
+     "printed_page": 354,
+     "pdf_page": 12,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "MTPA 18",
+     "printed_page": 432,
+     "pdf_page": 4,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ntc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ntc.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "NTC 23",
+     "printed_page": 483,
+     "pdf_page": 7,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "stc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/stc.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "STC 33",
+     "printed_page": 602,
+     "pdf_page": 8,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "IT Analyst (parastatal; restyled from Systems Analyst/Administrator) (STC 33 / MTPA 18 / MITD 29 / NTC 23 / GRA 15 / URA 10)",
+     "prb_code": "URA 10",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Degree in Computer Science, Information Technology, Information Science or an IT-related field or equivalent, plus at least 2 years post-qualification IT experience (Observations Rec 27, para 82, printed p.18, PDF p.16). Senior IT Analyst: IT Analyst with 2 years in grade, or the degree plus 4 years (para 84, printed p.18, PDF p.16). Note MBC 48 and MSB 20 print the combined IT Analyst/Senior IT Analyst grade to Rs 86,750.",
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "B",
+   "title": "Security Officer",
+   "min": 25445.0,
+   "max": 45930.0,
+   "class": "WEAK",
+   "scale_key": "K64",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 10",
+     "printed_page": 265
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Security Officer (Shift) (MBC 10)",
+     "prb_code": "MBC 10",
+     "printed_page": 265,
+     "pdf_page": 11,
+     "scale_text": "25445 x 300 - 26945 x 320 - 28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 45930",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "C",
+   "title": "Network Engineer",
+   "min": 38215.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K17",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mitci",
+     "prb_code": "04 061 090",
+     "printed_page": 655
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mitci",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitci.pdf",
+     "prb_grade": "Systems Analyst (04 061 090)",
+     "prb_code": "04 061 090",
+     "printed_page": 655,
+     "pdf_page": 11,
+     "scale_text": "38215 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": null,
+     "conditional_progression": "Systems Analyst with a listed computing degree may progress to Rs 80,000 (mitci.pdf para 38.23(b), printed p.649, PDF p.5)."
+    }
+   ]
+  },
+  {
+   "group": "C",
+   "title": "Technical Lead",
+   "min": 52300.0,
+   "max": 86750.0,
+   "class": "WEAK",
+   "scale_key": "K18",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mitci",
+     "prb_code": "04 075 094",
+     "printed_page": 655
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mitci",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitci.pdf",
+     "prb_grade": "Senior Systems Analyst / Network and Systems Infrastructure Analyst (listed together) (04 075 094)",
+     "prb_code": "04 075 094",
+     "printed_page": 655,
+     "pdf_page": 11,
+     "scale_text": "52300 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "C",
+   "title": "Operations Manager",
+   "min": 62350.0,
+   "max": 97000.0,
+   "class": "WEAK",
+   "scale_key": "K68",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 58",
+     "printed_page": 270
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Administrative Manager / Finance Manager / Human Resource Manager / Marketing and Sales Manager (MBC 58)",
+     "prb_code": "MBC 58",
+     "printed_page": 270,
+     "pdf_page": 16,
+     "scale_text": "62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 86750 x 2500 - 94250 x 2750 - 97000",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "C",
+   "title": "HR Administrator",
+   "min": 31365.0,
+   "max": 58850.0,
+   "class": "WEAK",
+   "scale_key": "K56",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 24",
+     "printed_page": 266
+    },
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 20",
+     "printed_page": 353
+    },
+    {
+     "prb_file": "mma",
+     "prb_code": "MA 23",
+     "printed_page": 364
+    },
+    {
+     "prb_file": "msb",
+     "prb_code": "MSB 14",
+     "printed_page": 421
+    },
+    {
+     "prb_file": "mtpa",
+     "prb_code": "MTPA 13",
+     "printed_page": 432
+    },
+    {
+     "prb_file": "ntc",
+     "prb_code": "NTC 15",
+     "printed_page": 482
+    },
+    {
+     "prb_file": "stc",
+     "prb_code": "STC 21",
+     "printed_page": 601
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Human Resource Officer/Senior Human Resource Officer (parastatal) (MTPA 13 / MBC 24 / STC 21 / MITD 20 / MSB 14 / NTC 15 / MA 23)",
+     "prb_code": "MBC 24",
+     "printed_page": 266,
+     "pdf_page": 12,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850",
+     "qualification": "Diploma in Human Resource Management or Personnel Management or an equivalent qualification, plus at least 3 years experience in Human Resource Management (Observations Rec 12, para 52, printed p.11, PDF p.9). Duties: para 53.",
+     "conditional_progression": "Diploma in HRM (or HRM major) or equivalent: Rec 13, para 55 (printed p.11-12, PDF p.9-10) allows progression in the Master Salary Scale up to Rs 60,600, provided the criteria at para 27 of the chapter are met. Para 54 (printed p.11) describes the existing provision with the earlier salary point, Rs 47,675 (\"maintained with the revised salary point\"); Rec 13 (para 55) is the operative provision and specifies Rs 60,600. Rs 47,675 is not used anywhere in the table."
+    },
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "Human Resource Officer/Senior Human Resource Officer (parastatal) (MTPA 13 / MBC 24 / STC 21 / MITD 20 / MSB 14 / NTC 15 / MA 23)",
+     "prb_code": "MITD 20",
+     "printed_page": 353,
+     "pdf_page": 11,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850",
+     "qualification": "Diploma in Human Resource Management or Personnel Management or an equivalent qualification, plus at least 3 years experience in Human Resource Management (Observations Rec 12, para 52, printed p.11, PDF p.9). Duties: para 53.",
+     "conditional_progression": "Diploma in HRM (or HRM major) or equivalent: Rec 13, para 55 (printed p.11-12, PDF p.9-10) allows progression in the Master Salary Scale up to Rs 60,600, provided the criteria at para 27 of the chapter are met. Para 54 (printed p.11) describes the existing provision with the earlier salary point, Rs 47,675 (\"maintained with the revised salary point\"); Rec 13 (para 55) is the operative provision and specifies Rs 60,600. Rs 47,675 is not used anywhere in the table."
+    },
+    {
+     "prb_file": "mma",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mma.pdf",
+     "prb_grade": "Human Resource Officer/Senior Human Resource Officer (parastatal) (MTPA 13 / MBC 24 / STC 21 / MITD 20 / MSB 14 / NTC 15 / MA 23)",
+     "prb_code": "MA 23",
+     "printed_page": 364,
+     "pdf_page": 6,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850",
+     "qualification": "Diploma in Human Resource Management or Personnel Management or an equivalent qualification, plus at least 3 years experience in Human Resource Management (Observations Rec 12, para 52, printed p.11, PDF p.9). Duties: para 53.",
+     "conditional_progression": "Diploma in HRM (or HRM major) or equivalent: Rec 13, para 55 (printed p.11-12, PDF p.9-10) allows progression in the Master Salary Scale up to Rs 60,600, provided the criteria at para 27 of the chapter are met. Para 54 (printed p.11) describes the existing provision with the earlier salary point, Rs 47,675 (\"maintained with the revised salary point\"); Rec 13 (para 55) is the operative provision and specifies Rs 60,600. Rs 47,675 is not used anywhere in the table."
+    },
+    {
+     "prb_file": "msb",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/msb.pdf",
+     "prb_grade": "Human Resource Officer/Senior Human Resource Officer (parastatal) (MTPA 13 / MBC 24 / STC 21 / MITD 20 / MSB 14 / NTC 15 / MA 23)",
+     "prb_code": "MSB 14",
+     "printed_page": 421,
+     "pdf_page": 5,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850",
+     "qualification": "Diploma in Human Resource Management or Personnel Management or an equivalent qualification, plus at least 3 years experience in Human Resource Management (Observations Rec 12, para 52, printed p.11, PDF p.9). Duties: para 53.",
+     "conditional_progression": "Diploma in HRM (or HRM major) or equivalent: Rec 13, para 55 (printed p.11-12, PDF p.9-10) allows progression in the Master Salary Scale up to Rs 60,600, provided the criteria at para 27 of the chapter are met. Para 54 (printed p.11) describes the existing provision with the earlier salary point, Rs 47,675 (\"maintained with the revised salary point\"); Rec 13 (para 55) is the operative provision and specifies Rs 60,600. Rs 47,675 is not used anywhere in the table."
+    },
+    {
+     "prb_file": "mtpa",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mtpa.pdf",
+     "prb_grade": "Human Resource Officer/Senior Human Resource Officer (parastatal) (MTPA 13 / MBC 24 / STC 21 / MITD 20 / MSB 14 / NTC 15 / MA 23)",
+     "prb_code": "MTPA 13",
+     "printed_page": 432,
+     "pdf_page": 4,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850",
+     "qualification": "Diploma in Human Resource Management or Personnel Management or an equivalent qualification, plus at least 3 years experience in Human Resource Management (Observations Rec 12, para 52, printed p.11, PDF p.9). Duties: para 53.",
+     "conditional_progression": "Diploma in HRM (or HRM major) or equivalent: Rec 13, para 55 (printed p.11-12, PDF p.9-10) allows progression in the Master Salary Scale up to Rs 60,600, provided the criteria at para 27 of the chapter are met. Para 54 (printed p.11) describes the existing provision with the earlier salary point, Rs 47,675 (\"maintained with the revised salary point\"); Rec 13 (para 55) is the operative provision and specifies Rs 60,600. Rs 47,675 is not used anywhere in the table."
+    },
+    {
+     "prb_file": "ntc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ntc.pdf",
+     "prb_grade": "Human Resource Officer/Senior Human Resource Officer (parastatal) (MTPA 13 / MBC 24 / STC 21 / MITD 20 / MSB 14 / NTC 15 / MA 23)",
+     "prb_code": "NTC 15",
+     "printed_page": 482,
+     "pdf_page": 6,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850",
+     "qualification": "Diploma in Human Resource Management or Personnel Management or an equivalent qualification, plus at least 3 years experience in Human Resource Management (Observations Rec 12, para 52, printed p.11, PDF p.9). Duties: para 53.",
+     "conditional_progression": "Diploma in HRM (or HRM major) or equivalent: Rec 13, para 55 (printed p.11-12, PDF p.9-10) allows progression in the Master Salary Scale up to Rs 60,600, provided the criteria at para 27 of the chapter are met. Para 54 (printed p.11) describes the existing provision with the earlier salary point, Rs 47,675 (\"maintained with the revised salary point\"); Rec 13 (para 55) is the operative provision and specifies Rs 60,600. Rs 47,675 is not used anywhere in the table."
+    },
+    {
+     "prb_file": "stc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/stc.pdf",
+     "prb_grade": "Human Resource Officer/Senior Human Resource Officer (parastatal) (MTPA 13 / MBC 24 / STC 21 / MITD 20 / MSB 14 / NTC 15 / MA 23)",
+     "prb_code": "STC 21",
+     "printed_page": 601,
+     "pdf_page": 7,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850",
+     "qualification": "Diploma in Human Resource Management or Personnel Management or an equivalent qualification, plus at least 3 years experience in Human Resource Management (Observations Rec 12, para 52, printed p.11, PDF p.9). Duties: para 53.",
+     "conditional_progression": "Diploma in HRM (or HRM major) or equivalent: Rec 13, para 55 (printed p.11-12, PDF p.9-10) allows progression in the Master Salary Scale up to Rs 60,600, provided the criteria at para 27 of the chapter are met. Para 54 (printed p.11) describes the existing provision with the earlier salary point, Rs 47,675 (\"maintained with the revised salary point\"); Rec 13 (para 55) is the operative provision and specifies Rs 60,600. Rs 47,675 is not used anywhere in the table."
+    }
+   ]
+  },
+  {
+   "group": "C",
+   "title": "Sales Coordinator",
+   "min": 31365.0,
+   "max": 60600.0,
+   "class": "WEAK",
+   "scale_key": "K69",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 26",
+     "printed_page": 266
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Administrative Assistant (MBC 26)",
+     "prb_code": "MBC 26",
+     "printed_page": 266,
+     "pdf_page": 12,
+     "scale_text": "31365 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 60600",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "C",
+   "title": "Transport Coordinator",
+   "min": 28865.0,
+   "max": 55950.0,
+   "class": "WEAK",
+   "scale_key": "K46",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "stc",
+     "prb_code": "STC 17",
+     "printed_page": 601
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "stc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/stc.pdf",
+     "prb_grade": "Clearing and Forwarding Officer (STC 17) (STC 17)",
+     "prb_code": "STC 17",
+     "printed_page": 601,
+     "pdf_page": 7,
+     "scale_text": "28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 55950",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "C",
+   "title": "Client Relations Officer",
+   "min": 28545.0,
+   "max": 62350.0,
+   "class": "WEAK",
+   "scale_key": "K40",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 28",
+     "printed_page": 266
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Customer Care Officer / Senior (Shift) (MBC 28); QB at 52300 (MBC 28)",
+     "prb_code": "MBC 28",
+     "printed_page": 266,
+     "pdf_page": 12,
+     "scale_text": "28545 x 320 - 28865 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 52300 QB 53400 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "C",
+   "title": "Accounts Assistant",
+   "min": 29215.0,
+   "max": 50100.0,
+   "class": "WEAK",
+   "scale_key": "K02",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mof",
+     "prb_code": "01 043 073",
+     "printed_page": 226
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mof",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mof.foc_.pdf",
+     "prb_grade": "Assistant Financial Operations Officer (01 043 073)",
+     "prb_code": "01 043 073",
+     "printed_page": 226,
+     "pdf_page": 4,
+     "scale_text": "29215 x 350 - 30965 x 400 - 31765 x 425 - 33040 x 560 - 35840 x 725 - 37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 50100",
+     "qualification": null,
+     "conditional_progression": null
+    }
+   ]
+  },
+  {
+   "group": "C",
+   "title": "Compliance Officer",
+   "min": 37290.0,
+   "max": 77750.0,
+   "class": "WEAK",
+   "scale_key": "K54",
+   "effective_from": "2026-01-01",
+   "expected_references": [
+    {
+     "prb_file": "mbc",
+     "prb_code": "MBC 42",
+     "printed_page": 268
+    },
+    {
+     "prb_file": "mitd",
+     "prb_code": "MITD 28",
+     "printed_page": 354
+    },
+    {
+     "prb_file": "ura",
+     "prb_code": "URA 9",
+     "printed_page": 726
+    }
+   ],
+   "reviewed_references": [
+    {
+     "prb_file": "mbc",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mbc.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MBC 42",
+     "printed_page": 268,
+     "pdf_page": 14,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "mitd",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/mitd.pdf",
+     "prb_grade": "Administrative Officer / Legal Officer / Logistic and Facilities Coordinator (MBC 42); Administrative Officer (MITD 28) (MBC 42 / MITD 28)",
+     "prb_code": "MITD 28",
+     "printed_page": 354,
+     "pdf_page": 12,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Legal Officer (MBC para 40.14, p.257): Degree in Law or equivalent plus relevant years of experience in the legal field. Administrative Officer: not stated at MBC/MITD; URA 9 Administrative Officer requires a degree in Management and/or Administration plus at least 3 years (ura.pdf para 117.17, p.721).",
+     "conditional_progression": null
+    },
+    {
+     "prb_file": "ura",
+     "source_url": "https://prb.govmu.org/prb/wp-content/uploads/2026/03/ura.pdf",
+     "prb_grade": "Administrative Officer (URA 9)",
+     "prb_code": "URA 9",
+     "printed_page": 726,
+     "pdf_page": 8,
+     "scale_text": "37290 x 925 - 39140 x 970 - 46900 x 1050 - 49000 x 1100 - 54500 x 1450 - 58850 x 1750 - 62350 x 1850 - 67900 x 1900 - 75500 x 2250 - 77750",
+     "qualification": "Administrative Officer: Degree in Management and/or Administration or equivalent plus at least 3 years (ura.pdf para 117.17, p.721). PRB prints no internal policy/process compliance grade; this is the nearest general administrative grade.",
+     "conditional_progression": null
+    }
+   ]
+  }
+ ],
+ "require_reference_fingerprints": true,
+ "reviewed_references_note": "reviewed_references holds the full canonical content of each reference that was reviewed (grade, source URL, PDF page, printed scale, qualification, progression). The runner compares live references with it field by field; generated ids and timestamps are ignored."
+}

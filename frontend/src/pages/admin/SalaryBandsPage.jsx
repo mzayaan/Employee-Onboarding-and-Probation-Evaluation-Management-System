@@ -29,6 +29,9 @@ const STATUS_CLS = {
   RETIRED:  'bg-slate-200 text-slate-600',
 }
 
+// The API keeps conditional_progression as stored and derives beyond_maximum_progression (empty for a qualification-bar sentence).
+const beyondMaximum = (r) => (r.beyond_maximum_progression !== undefined ? r.beyond_maximum_progression : r.conditional_progression)
+
 export default function SalaryBandsPage() {
   const [bands, setBands] = useState([])
   const [status, setStatus] = useState('')
@@ -194,8 +197,14 @@ export default function SalaryBandsPage() {
                     <td className="px-4 py-2">{b.effective_to || '—'}</td>
                     <td className="px-4 py-2 text-xs text-slate-500">
                       {b.mapping_class}{b.prb_scale_key ? ` · PRB ${b.prb_scale_key}` : ''}
-                      {(b.references || []).map((r) => r.conditional_progression && (
-                        <div key={r.reference_id}>Progression outside band: {r.conditional_progression}</div>
+                      {(b.references || []).map((r) => r.qualification_bar && (
+                        <div key={`qb-${r.reference_id}`}>PRB qualification bar Rs {Number(r.qualification_bar.from).toLocaleString('en-MU')}–{Number(r.qualification_bar.to).toLocaleString('en-MU')} is inside the printed scale (source context, not a company rule).</div>
+                      ))}
+                      {(b.references || []).map((r) => r.qualification_bar && (
+                        <div key={`qc-${r.reference_id}`}>{r.qualification_bar_source_text ? `PRB source context: ${r.qualification_bar_source_text}` : 'No condition for crossing the bar is recorded in the reviewed evidence for this reference.'}</div>
+                      ))}
+                      {(b.references || []).map((r) => beyondMaximum(r) && (
+                        <div key={r.reference_id}>Progression outside band: {beyondMaximum(r)}</div>
                       ))}
                     </td>
                     <td className="px-4 py-2"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_CLS[b.status]}`}>{b.status}</span></td>

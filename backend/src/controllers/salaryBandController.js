@@ -17,6 +17,7 @@ const { sequelize, SalaryBand, SalaryBandReference, SalaryPolicySetting } = requ
 const { createAuditLog } = require('../utils/auditLogger');
 const service = require('../services/salaryBandService');
 const store   = require('../services/salaryPolicyContext');
+const { describeReference } = require('../services/qualificationBar');
 
 const MAPPING_CLASSES = ['DIRECT', 'APPROXIMATE', 'WEAK', 'COMPANY_SET'];
 const REFERENCE_NOTE =
@@ -35,6 +36,9 @@ const publicReference = (r) => ({
   prb_file: r.prb_file, source_url: r.source_url, prb_grade: r.prb_grade, prb_code: r.prb_code,
   printed_page: r.printed_page, pdf_page: r.pdf_page, scale_text: r.scale_text,
   qualification: r.qualification, conditional_progression: r.conditional_progression,
+  // Derived beside the stored evidence (never replacing it): qualification_bar / qualification_bar_source_text are PRB source
+  // context inside the printed scale (not a company rule); beyond_maximum_progression is progression BEYOND the printed maximum.
+  ...describeReference(r),
 });
 
 // ── GET /guidance?job_title=…[&date=YYYY-MM-DD] — HR_ADMIN, SYSTEM_ADMIN ─────
@@ -95,7 +99,13 @@ const listBands = async (req, res) => {
       where, order: [['job_title_normalised', 'ASC'], ['effective_from', 'DESC']],
       include: [{ model: SalaryBandReference, as: 'references' }],
     });
-    return res.json({ success: true, count: rows.length, data: rows, reference_note: REFERENCE_NOTE });
+    // Same separation as the guidance endpoint, so the admin page never labels a qualification bar as progression beyond the band.
+    const data = rows.map((row) => {
+      const j = row.toJSON();
+      j.references = (j.references || []).map((r) => ({ ...r, ...describeReference(r) }));
+      return j;
+    });
+    return res.json({ success: true, count: data.length, data, reference_note: REFERENCE_NOTE });
   } catch (err) {
     if (store.isMissingTable(err)) return fail(res, 503, 'Salary band tables are not installed yet.');
     return serverError(res, 'listBands', err);
@@ -255,4 +265,4 @@ const updateSettings = async (req, res) => {
   }
 };
 
-module.exports = { getGuidance, listBands, createBand, approveBand, retireBand, getSettings, updateSettings };
+module.exports = { getGuidance, listBands, createBand, approveBand, retireBand, getSettings, updateSettings, _publicReference: publicReference };

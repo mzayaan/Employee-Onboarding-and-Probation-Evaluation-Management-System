@@ -16,6 +16,10 @@ import { getSalaryGuidance } from '@/api/salaryBandApi'
 
 const mur = (n) => `Rs ${Number(n).toLocaleString('en-MU')}`
 
+// Progression BEYOND the printed maximum. The API keeps conditional_progression exactly as stored (original evidence) and
+// derives beyond_maximum_progression, which is empty when the stored text only describes crossing a printed qualification bar.
+const beyondMaximum = (r) => (r.beyond_maximum_progression !== undefined ? r.beyond_maximum_progression : r.conditional_progression)
+
 export default function SalaryGuidance({ jobTitle, date, data: supplied }) {
   const [fetched, setData] = useState(null)
   const data = supplied !== undefined ? supplied : fetched
@@ -59,7 +63,14 @@ export default function SalaryGuidance({ jobTitle, date, data: supplied }) {
                 <p key={`${r.prb_file}-${r.printed_page}`} className="text-slate-500">
                   Reference: {r.prb_grade}{r.prb_code ? ` (${r.prb_code})` : ''}, printed p.{r.printed_page}
                   {r.source_url && (<> — <a className="underline" href={r.source_url} target="_blank" rel="noreferrer">PRB report</a></>)}
-                  {r.conditional_progression && (<><br />Progression outside the band: {r.conditional_progression}</>)}
+                  {r.qualification_bar && (
+                    <><br /><span data-testid="qualification-bar-note">PRB source context: {r.qualification_bar.note}</span></>
+                  )}
+                  {r.qualification_bar_source_text && (<><br />PRB source context: {r.qualification_bar_source_text}</>)}
+                  {r.qualification_bar && !r.qualification_bar_source_text && (
+                    <><br /><span data-testid="qualification-bar-condition-unrecorded">No condition for crossing the bar is recorded in the reviewed evidence for this reference.</span></>
+                  )}
+                  {beyondMaximum(r) && (<><br />Progression outside the band: {beyondMaximum(r)}</>)}
                 </p>
               ))}
               <p className="text-slate-500" data-testid="band-mapping">
@@ -67,7 +78,7 @@ export default function SalaryGuidance({ jobTitle, date, data: supplied }) {
                   ? 'Exact match: the PRB 2026 scale carries this job title.'
                   : band.mapping_class === 'COMPANY_SET'
                     ? 'Set by the company rather than taken from a PRB scale.'
-                    : `Company approximation: this title is not in the PRB 2026 scale, so the comparator above is used (${String(band.mapping_class || 'unclassified').toLowerCase()} match).`}
+                    : `Company approximation: the comparator above is the nearest PRB grade (${String(band.mapping_class || 'unclassified').toLowerCase()} match); role equivalence has not been verified.`}
               </p>
               <p className="text-slate-400">{band.reference_note}</p>
             </>

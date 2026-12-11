@@ -14,6 +14,7 @@ const validateNIC      = require('../middleware/validateNIC');
 const { validateProbationDuration } = require('../middleware/validateProbationBoundary');
 const validateSalaryPolicy = require('../middleware/validateSalaryPolicy');
 const uploadImage      = require('../middleware/uploadImage');
+const blockJobTitle    = require('../middleware/blockJobTitle');
 const {
   createEmployee,
   listEmployees,
@@ -46,7 +47,7 @@ router.get('/managers', authorize('HR_ADMIN'), listManagers);
 // referenceDateField: 'start_date' — apply whichever minimum is effective on or before
 // the employee's start date, so a future minimum that takes effect before employment
 // begins is correctly enforced at creation time (A03 effective-date policy).
-router.post('/', authorize('HR_ADMIN'), uploadImage.single('profile_image'), validateNIC, validateProbationDuration, validateSalaryPolicy('create', { fieldName: 'salary_monthly', referenceDateField: 'start_date' }), createEmployee);
+router.post('/', authorize('HR_ADMIN'), uploadImage.single('profile_image'), blockJobTitle('create'), validateNIC, validateProbationDuration, validateSalaryPolicy('create', { fieldName: 'salary_monthly', referenceDateField: 'start_date' }), createEmployee);
 
 // GET  /api/employees           — HR, Manager, and Director (Director needs the employee list for approval context)
 router.get('/', authorize('HR_ADMIN', 'LINE_MANAGER', 'DIRECTOR'), listEmployees);
@@ -74,7 +75,7 @@ router.get('/:id', authorize('HR_ADMIN', 'LINE_MANAGER', 'NEW_EMPLOYEE', 'DIRECT
 // PUT  /api/employees/:id/profile — HR only
 // validateSalaryPolicy('update'): validates the resulting record, including job-title-only changes;
 // unrelated edits to unchanged legacy records are not evaluated.
-router.put('/:id/profile', authorize('HR_ADMIN'), validateSalaryPolicy('update'), updateEmployeeProfile);
+router.put('/:id/profile', authorize('HR_ADMIN'), blockJobTitle('update'), validateSalaryPolicy('update'), updateEmployeeProfile);
 
 // GET /api/employees/:profileId/leave-balance — HR_ADMIN, LINE_MANAGER, DIRECTOR
 // Declared after /:id — Express matches the more specific path first because

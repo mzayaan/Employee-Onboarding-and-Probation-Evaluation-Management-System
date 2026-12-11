@@ -380,3 +380,47 @@ describe('Finding 6: active enforcement must fail closed when its band table can
     expect([500, 503]).toContain(on.status);
   });
 });
+
+// =============================================================================
+// Blocked job titles under concurrency (final salary decisions, correction pass).
+// The blockJobTitle middleware reads the profile WITHOUT a lock, so an existing holder passes its "unchanged title" check.
+// If another HR user then changes the stored title, the stale request must not write the blocked title back over it:
+// the exclusion is re-checked against the current LOCKED row inside the write transaction.
+// =============================================================================
+describe('Blocked title: stale unchanged-holder request after a concurrent reassignment', () => {
+  test.each(['Creative Director', 'Production Supervisor'])('TC-SALR-R30 REGRESSION: a stale %s request never writes the blocked title back over Graphic Designer', async (blocked) => {
+    stored(blocked, 50000);
+    db.hook = competitorCommits('Graphic Designer', 50000);          // another HR commits right after the middleware's read
+    const res = await update({ job_title: blocked, phone: '5111 0000' });
+    expect([400, 409]).toContain(res.status);
+    expect(res.body.success).toBe(false);
+    expect(res.body.code).toBe('JOB_TITLE_NOT_AVAILABLE');
+    expect(db.row.job_title).toBe('Graphic Designer');                // the concurrent change is preserved
+    expect(db.patches.some((p) => p.job_title === blocked)).toBe(false);
+    expect(db.history.some((h) => h.by === 'A')).toBe(false);          // the stale request wrote nothing
+  });
+  test('TC-SALR-R30b the refusal is decided inside the write transaction on a LOCKED read of the current row', async () => {
+    stored('Creative Director', 50000);
+    db.hook = competitorCommits('Graphic Designer', 50000);
+    await update({ job_title: 'Creative Director' });
+    expect(db.reads.some((r) => r.lock && r.tx)).toBe(true);
+    expect(models.sequelize.transaction).toHaveBeenCalled();
+  });
+  test.each(['Creative Director', 'Production Supervisor'])('TC-SALR-R31 control: a genuine existing %s holder keeps the title and saves unrelated edits', async (blocked) => {
+    stored(blocked, 50000);
+    const res = await update({ job_title: blocked, phone: '5111 0000' });
+    expect(res.status).toBe(200);
+    expect(db.row.job_title).toBe(blocked);
+  });
+  test('TC-SALR-R32 control: a genuine holder resubmitting the title with different case/spacing still saves', async () => {
+    stored('Production Supervisor', 50000);
+    const res = await update({ job_title: '  production   supervisor ', phone: '5111 0000' });
+    expect(res.status).toBe(200);
+  });
+  test('TC-SALR-R33 control: changing from another title to a blocked one is refused with nothing written', async () => {
+    stored('Graphic Designer', 50000);
+    const res = await update({ job_title: 'Creative Director' });
+    expect([400, 409]).toContain(res.status);
+    expect(db.row.job_title).toBe('Graphic Designer'); expect(db.patches).toHaveLength(0);
+  });
+});

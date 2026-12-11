@@ -35,6 +35,7 @@ import { hoursOptions } from '@/lib/workSchedule'
 import { describeSalaryWarnings } from '@/utils/salaryWarnings'
 import { PROBATION_DURATION_OPTIONS, CHECKPOINT_MATRIX, DEFAULT_PROBATION_MONTHS } from '@/lib/probationOptions'
 import { ArrowLeft, Loader2, CheckCircle2, X, Info, Mail, Upload } from 'lucide-react'
+import { blockedTitleMessage } from '@/lib/blockedJobTitles'
 import { getDeptJobTitles, ALL_JOB_TITLES } from '@/lib/jobTitleCatalogue'
 
 // ── FR-03: Password complexity rules (mirrors backend passwordValidator.js) ──
@@ -318,6 +319,8 @@ export default function AddEmployeePage() {
     else if (!/^[\w.%+\-]+@[\w.\-]+\.[a-zA-Z]{2,}$/.test(form.email)) e.email = 'Enter a valid email.'
     if (!form.job_title.trim() || form.job_title.trim().startsWith('__')) {
       e.job_title = titleMode === 'other' ? 'Job title is required. Enter the custom job title.' : 'Job title is required.'
+    } else if (blockedTitleMessage(form.job_title)) {
+      e.job_title = blockedTitleMessage(form.job_title)   // blocked in every entry mode, including custom text
     }
     if (!form.start_date)       e.start_date = 'Start date is required.'
     // Spec s.2.3.1 conditional validation

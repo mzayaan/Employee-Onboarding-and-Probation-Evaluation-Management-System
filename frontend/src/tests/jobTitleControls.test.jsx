@@ -1,6 +1,6 @@
 // =============================================================================
 // Job-title controls on the HR create and edit forms (correction pass after the salary configuration batch).
-// TC-JT-010  all 122 researched titles can be chosen through the real create and edit controls
+// TC-JT-010  all researched titles except the two blocked ones (120 of 122) can be chosen through the real create and edit controls
 // TC-JT-011  "Other" custom entry keeps the whole typed title (type, edit, clear); guidance uses the actual title
 // TC-JT-012  "Other" with no text is rejected; no UI placeholder is ever submitted as a job title
 // TC-JT-013  a title found through the searchable full list is submitted as the employee's title
@@ -45,6 +45,9 @@ const DEPTS = [
   { department_id: 4, name: 'Marketing' }, { department_id: 5, name: 'Operations' },
 ]
 const ALL_TITLES = new Set(Object.values(DEPT_JOB_SUGGESTIONS).flat())
+// Creative Director and Production Supervisor are blocked for new assignments (final salary decisions), so they are
+// deliberately NOT selectable. The other 120 researched titles must stay reachable. (Requirement change, not a regression.)
+const BLOCKED = new Set(['Creative Director', 'Production Supervisor'])
 const fieldOf = (text, sel) => Array.from(document.querySelectorAll('label')).find((l) => l.textContent.trim().startsWith(text)).parentElement.querySelector(sel)
 const deptSelect = () => fieldOf('Department', 'select')
 const titleSelect = () => Array.from(document.querySelectorAll('select')).find((s) => Array.from(s.options).some((o) => /Select job title/.test(o.textContent)))
@@ -68,7 +71,7 @@ async function chooseDepartment(u, name) {
 }
 
 describe('job-title controls: full catalogue through the real controls', () => {
-  it('TC-JT-010a: on the CREATE form, every department reaches all 122 titles (department suggestions plus a searchable full list)', async () => {
+  it('TC-JT-010a: on the CREATE form, every department reaches all 120 selectable titles (department suggestions plus a searchable full list)', async () => {
     expect(ALL_TITLES.size).toBe(122)
     const u = userEvent.setup(); mountAdd()
     for (const d of DEPTS) {
@@ -80,11 +83,12 @@ describe('job-title controls: full catalogue through the real controls', () => {
       const search = screen.getByPlaceholderText('Search all job titles')
       const listId = search.getAttribute('list'); expect(listId).toBeTruthy()
       const reachable = new Set([...suggested.filter((v) => v && !v.startsWith('__')), ...datalistValues(listId)])
-      const missing = [...ALL_TITLES].filter((t) => !reachable.has(t))
+      const missing = [...ALL_TITLES].filter((t) => !BLOCKED.has(t) && !reachable.has(t))
       expect(missing, `${d.name}: unreachable titles`).toEqual([])
+      expect([...BLOCKED].filter((t) => reachable.has(t)), `${d.name}: blocked titles offered`).toEqual([])
     }
   }, 60000)
-  it('TC-JT-010b: on the EDIT form the title list offers all 122 titles, the department\'s own suggestions first', async () => {
+  it('TC-JT-010b: on the EDIT form the title list offers all 120 selectable titles, the department\'s own suggestions first', async () => {
     mocks.getEmployee.mockResolvedValue({
       profile_id: 1, user_id: 9, job_title: 'Receptionist', salary_monthly: '20000.00', department_id: 1, manager_id: null,
       start_date: '2026-01-10T00:00:00.000Z', probation_end_date: '2026-04-10T00:00:00.000Z', onboarding_status: 'IN_PROGRESS',
@@ -94,7 +98,8 @@ describe('job-title controls: full catalogue through the real controls', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Edit Profile/ }))
     await waitFor(() => expect(datalistValues('edit-job-title-options').length).toBeGreaterThan(0))
     const vals = datalistValues('edit-job-title-options')
-    expect([...ALL_TITLES].filter((t) => !vals.includes(t))).toEqual([])
+    expect([...ALL_TITLES].filter((t) => !BLOCKED.has(t) && !vals.includes(t))).toEqual([])
+    expect([...BLOCKED].filter((t) => vals.includes(t))).toEqual([])   // not offered for a new assignment
     expect(new Set(vals).size).toBe(vals.length)                      // no duplicates
     expect(vals.slice(0, 3)).toEqual(DEPT_JOB_SUGGESTIONS.finance.slice(0, 3))   // the department's own suggestions come first
     expect(vals).toContain('Receptionist')                                       // the stored title is still selectable
