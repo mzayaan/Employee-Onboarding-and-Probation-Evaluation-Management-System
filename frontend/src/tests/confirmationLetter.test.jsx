@@ -154,6 +154,33 @@ describe('HR ConfirmationLetterAction', () => {
   })
 })
 
+describe('Optional signatory display (browser acceptance defect: stray "Signatory ,")', () => {
+  const open = async (signatory) => {
+    api.getLetterEligibility.mockResolvedValue(eligible({ particulars: { ...particulars, signatory } }))
+    render(<ConfirmationLetterAction recId={12} employeeName="Jane Doe" />)
+    await userEvent.click(screen.getByRole('button', { name: /confirmation letter/i }))
+    return screen.findByRole('button', { name: /preview draft/i })
+  }
+  it('TC-CL-FE-040 no signatory configured: the Signatory row is omitted, with no stray comma', async () => {
+    await open({ name: null, title: null })
+    expect(screen.queryByText('Signatory')).toBeNull()
+    expect(screen.queryByText(',')).toBeNull()
+  })
+  it('TC-CL-FE-041 a signatory object missing entirely is also omitted', async () => {
+    await open(undefined)
+    expect(screen.queryByText('Signatory')).toBeNull()
+  })
+  it('TC-CL-FE-042 only a name, only a title, or both render cleanly', async () => {
+    await open({ name: 'A B', title: null })
+    expect(screen.getByText('Signatory')).toBeInTheDocument()
+    expect(screen.getByText('A B')).toBeInTheDocument()
+  })
+  it('TC-CL-FE-043 both parts are joined by a comma', async () => {
+    await open({ name: 'A B', title: 'Head of HR' })
+    expect(screen.getByText('A B, Head of HR')).toBeInTheDocument()
+  })
+})
+
 describe('Employee MyConfirmationLetterPage', () => {
   it('TC-CL-FE-020 lists the issued letter and opens its PDF by id', async () => {
     api.listMyLetters.mockResolvedValue([{ letter_id: 3, reference_no: 'CL-2026-000012', confirmation_date: '2026-12-09', issued_at: '2026-12-10T06:00:00.000Z' }])

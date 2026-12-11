@@ -1,7 +1,7 @@
 // =============================================================================
 // src/scripts/seedDemoDirectorPending.js
 //
-// ADDITIVE, repeat-safe demonstration seed: exactly six synthetic employees whose
+// ADDITIVE, repeat-safe demonstration seed: exactly six fictional employees (stable @example.test emails) whose
 // probation recommendations are waiting at the Director-pending stage
 // (2 CONFIRM, 2 EXTEND, 2 DISMISS).
 //
@@ -41,17 +41,17 @@ const daysAgo = (n) => new Date(Date.now() - n * DAY);
 // Raw 1-5 scores per checkpoint (30/60/90 days) in criterion order. The recommendation type is
 // derived from them, then checked against the intended type; a mismatch aborts the run.
 const DEMO = [
-  { key: 'C1', email: 'demo.confirm.one@example.test',   first: 'Demo',  last: 'ConfirmOne',   gender: 'Female', dept: 'Information Technology', title: 'Junior Software Engineer', salary: 36000, hours: 40, sched: 'Full-Time', empType: 'Permanent',
+  { key: 'C1', email: 'demo.confirm.one@example.test',   first: 'Adam',  last: 'Joomun',      gender: 'Female', dept: 'Information Technology', title: 'Junior Software Engineer', salary: 36000, hours: 40, sched: 'Full-Time', empType: 'Permanent',
     contract: { type: 'PROBATIONARY', ref: 'DEMO/2026/C1' }, want: 'CONFIRM', scores: [[5,5,4,4,5],[4,5,4,5,5],[5,5,5,4,5]] },
-  { key: 'C2', email: 'demo.confirm.two@example.test',   first: 'Demo',  last: 'ConfirmTwo',   gender: 'Male',   dept: 'Finance',                title: 'Receptionist',             salary: 26000, hours: 30, sched: 'Part-Time', empType: 'Fixed-Term / Contract',
+  { key: 'C2', email: 'demo.confirm.two@example.test',   first: 'Priya',  last: 'Seebun',      gender: 'Male',   dept: 'Finance',                title: 'Receptionist',             salary: 26000, hours: 30, sched: 'Part-Time', empType: 'Fixed-Term / Contract',
     contract: { type: 'FIXED_TERM', ref: 'DEMO/2026/C2', endMonthsAhead: 18 }, want: 'CONFIRM', scores: [[4,4,4,4,4],[4,4,4,4,4],[4,4,4,4,4]] },
-  { key: 'E1', email: 'demo.extend.one@example.test',    first: 'Demo',  last: 'ExtendOne',    gender: 'Female', dept: 'Operations',             title: 'Receptionist',             salary: 25000, hours: 40, sched: 'Full-Time', empType: 'Permanent',
+  { key: 'E1', email: 'demo.extend.one@example.test',    first: 'Lucas',  last: 'Morel',       gender: 'Female', dept: 'Operations',             title: 'Receptionist',             salary: 25000, hours: 40, sched: 'Full-Time', empType: 'Permanent',
     contract: { type: 'PROBATIONARY', ref: 'DEMO/2026/E1' }, want: 'EXTEND', scores: [[3,3,3,3,3],[3,3,3,3,3],[3,3,3,3,3]] },
-  { key: 'E2', email: 'demo.extend.two@example.test',    first: 'Demo',  last: 'ExtendTwo',    gender: 'Male',   dept: 'Marketing',              title: 'Call Centre Agent',        salary: 24500, hours: 40, sched: 'Full-Time', empType: 'Permanent',
+  { key: 'E2', email: 'demo.extend.two@example.test',    first: 'Aisha',  last: 'Dookhee',     gender: 'Male',   dept: 'Marketing',              title: 'Call Centre Agent',        salary: 24500, hours: 40, sched: 'Full-Time', empType: 'Permanent',
     contract: { type: 'PROBATIONARY', ref: 'DEMO/2026/E2' }, want: 'EXTEND', scores: [[3,4,3,3,4],[3,3,3,3,3],[4,3,3,3,3]] },
-  { key: 'D1', email: 'demo.dismiss.one@example.test',   first: 'Demo',  last: 'DismissOne',   gender: 'Male',   dept: 'Information Technology', title: 'Junior Software Engineer', salary: 34000, hours: 40, sched: 'Full-Time', empType: 'Permanent',
+  { key: 'D1', email: 'demo.dismiss.one@example.test',   first: 'Kevin',  last: 'Chetty',      gender: 'Male',   dept: 'Information Technology', title: 'Junior Software Engineer', salary: 34000, hours: 40, sched: 'Full-Time', empType: 'Permanent',
     contract: { type: 'PROBATIONARY', ref: 'DEMO/2026/D1' }, want: 'DISMISS', scores: [[2,2,2,2,2],[2,2,2,2,2],[2,2,2,2,2]] },
-  { key: 'D2', email: 'demo.dismiss.two@example.test',   first: 'Demo',  last: 'DismissTwo',   gender: 'Female', dept: 'Finance',                title: 'Receptionist',             salary: 25500, hours: 40, sched: 'Full-Time', empType: 'Permanent',
+  { key: 'D2', email: 'demo.dismiss.two@example.test',   first: 'Sarah',  last: 'Hossen',      gender: 'Female', dept: 'Finance',                title: 'Receptionist',             salary: 25500, hours: 40, sched: 'Full-Time', empType: 'Permanent',
     contract: { type: 'PROBATIONARY', ref: 'DEMO/2026/D2' }, want: 'DISMISS', scores: [[1,2,2,2,1],[2,2,2,1,2],[2,1,2,2,2]] },
 ];
 

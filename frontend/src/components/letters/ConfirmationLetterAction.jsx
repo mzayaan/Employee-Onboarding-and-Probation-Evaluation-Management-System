@@ -220,7 +220,12 @@ export default function ConfirmationLetterAction({ recId, employeeName = 'employ
                     <dt className="text-slate-500">Contract term</dt><dd>{info.particulars?.contract_term?.text}</dd>
                     <dt className="text-slate-500">Basic monthly salary</dt><dd>{info.particulars?.salary_text}</dd>
                     <dt className="text-slate-500">Working schedule</dt><dd>{info.particulars?.schedule?.summary}</dd>
-                    <dt className="text-slate-500">Signatory</dt><dd>{info.particulars?.signatory?.name}, {info.particulars?.signatory?.title}</dd>
+                    {(() => {
+                      // Company/signatory details are optional: show the row only for the parts that exist.
+                      const sig = [info.particulars?.signatory?.name, info.particulars?.signatory?.title]
+                        .map((v) => (typeof v === 'string' ? v.trim() : '')).filter(Boolean).join(', ')
+                      return sig ? (<><dt className="text-slate-500">Signatory</dt><dd>{sig}</dd></>) : null
+                    })()}
                   </dl>
                   {warnings.length > 0 && (
                     <div className="rounded-lg bg-amber-50 p-3 text-amber-800 ring-1 ring-amber-200">
